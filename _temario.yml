@@ -1,13 +1,17 @@
 # Mapa de conocimientos de ToolsDo: fuente única de bloques, unidades y sesiones.
 # Es un mapa orientativo, no un programa: una unidad se desarrolla solo cuando hace falta.
 # Los identificadores (A01, A01.1…) son estables: no se renumeran una vez publicados.
-# Etapa 1 (prioridad): terminal, Warp y Git (A01–A04). Lo demás espera a que haga falta.
+# Etapa 1 (prioridad), en dos semanas de siete sesiones: 1) terminal, Warp y Git (A01–A04);
+# 2) SSH y servidores, Homebrew y uv (A06–A07). Lo demás espera a que haga falta.
 # Fuera del mapa por decisión de Rafael (11-12-2026): LaTeX (ya lo domina) y HTML/CSS
 # (Claude Code lo resuelve); el SVG necesario para figuras va en B05.
 #
 # Unidad:  id, titulo, nota (opcional), optativa (opcional), sesiones (lista, vacía hasta desarrollarla)
-# Sesión:  id, titulo, href (ruta del .qmd desde la raíz)
+# Sesión:  id, titulo, href (ruta del .qmd desde la raíz), semana (de la etapa en curso)
 temario:
+  semanas:
+    - {n: 1, titulo: "Terminal, Warp y Git"}
+    - {n: 2, titulo: "SSH, Homebrew y uv"}
   bloques:
     - id: A
       titulo: "Entorno"
@@ -17,25 +21,36 @@ temario:
         - id: A01
           titulo: "Terminal, Zsh y Bash"
           sesiones:
-            - {id: A01.1, titulo: "Orientarse y buscar en un proyecto", href: "a-entorno/a01-1-orientarse.qmd"}
-            - {id: A01.2, titulo: "Encadenar y filtrar salidas", href: "a-entorno/a01-2-filtrar.qmd"}
-            - {id: A01.3, titulo: "Procesos, códigos de salida y errores", href: "a-entorno/a01-3-procesos.qmd"}
+            - {id: A01.1, titulo: "Orientarse y buscar en un proyecto", href: "a-entorno/a01-1-orientarse.qmd", semana: 1}
+            - {id: A01.2, titulo: "Encadenar y filtrar salidas", href: "a-entorno/a01-2-filtrar.qmd", semana: 1}
+            - {id: A01.3, titulo: "Procesos, códigos de salida y errores", href: "a-entorno/a01-3-procesos.qmd", semana: 1}
         - id: A02
           titulo: "Warp"
           sesiones:
-            - {id: A02.1, titulo: "Trabajar por bloques en Warp", href: "a-entorno/a02-1-bloques.qmd"}
+            - {id: A02.1, titulo: "Trabajar por bloques en Warp", href: "a-entorno/a02-1-bloques.qmd", semana: 1}
         - id: A03
           titulo: "Git"
           sesiones:
-            - {id: A03.1, titulo: "Leer qué ha cambiado: status, diff y commit", href: "a-entorno/a03-1-cambios.qmd"}
-            - {id: A03.2, titulo: "Ramas, fusiones y vuelta atrás", href: "a-entorno/a03-2-ramas.qmd"}
+            - {id: A03.1, titulo: "Leer qué ha cambiado: status, diff y commit", href: "a-entorno/a03-1-cambios.qmd", semana: 1}
+            - {id: A03.2, titulo: "Ramas, fusiones y vuelta atrás", href: "a-entorno/a03-2-ramas.qmd", semana: 1}
         - id: A04
           titulo: "GitHub y worktrees"
           sesiones:
-            - {id: A04.1, titulo: "Sincronizar con el remoto y usar worktrees", href: "a-entorno/a04-1-sincronizar.qmd"}
+            - {id: A04.1, titulo: "Sincronizar con el remoto y usar worktrees", href: "a-entorno/a04-1-sincronizar.qmd", semana: 1}
         - {id: A05, titulo: "Cursor"}
-        - {id: A06, titulo: "SSH y servidores"}
-        - {id: A07, titulo: "Homebrew y uv"}
+        - id: A06
+          titulo: "SSH y servidores"
+          sesiones:
+            - {id: A06.1, titulo: "Claves SSH y el agente", href: "a-entorno/a06-1-claves.qmd", semana: 2}
+            - {id: A06.2, titulo: "El fichero de configuración de SSH", href: "a-entorno/a06-2-config.qmd", semana: 2}
+            - {id: A06.3, titulo: "Llevar y traer ficheros: scp y rsync", href: "a-entorno/a06-3-rsync.qmd", semana: 2}
+            - {id: A06.4, titulo: "Trabajos largos que sobreviven a la desconexión", href: "a-entorno/a06-4-largos.qmd", semana: 2}
+        - id: A07
+          titulo: "Homebrew y uv"
+          sesiones:
+            - {id: A07.1, titulo: "Homebrew: saber qué tienes antes de instalar", href: "a-entorno/a07-1-homebrew.qmd", semana: 2}
+            - {id: A07.2, titulo: "uv: un entorno de Python reproducible", href: "a-entorno/a07-2-uv.qmd", semana: 2}
+            - {id: A07.3, titulo: "Laboratorio: el proyecto en otro equipo", href: "a-entorno/a07-3-otro-equipo.qmd", semana: 2}
     - id: B
       titulo: "Documentación"
       resumen: "Quarto, Typst, Mermaid y bibliografía"

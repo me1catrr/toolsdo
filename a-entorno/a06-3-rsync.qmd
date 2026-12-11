@@ -1,0 +1,149 @@
+---
+title: "Llevar y traer ficheros: scp y rsync"
+subtitle: "A06.3 · SSH y servidores"
+microsesion:
+  id: A06.3
+  duracion: 30
+  objetivo: "Subir un proyecto a un servidor y traer sus resultados con rsync, ensayando siempre antes con -n y sin borrar nada por accidente."
+  requisitos:
+    - "A06.2 · El fichero de configuración de SSH"
+  evidencia: simulado
+  comprobado: "openrsync de macOS (protocolo 29, compatible con rsync 2.6.9) · zsh 5.9 · 11/12/2026. El «servidor» es una carpeta local; con uno real solo cambia el destino."
+  referencias:
+    - {texto: "rsync (manual)", url: "https://download.samba.org/pub/rsync/rsync.1"}
+    - {texto: "ssh, para la sintaxis usuario@servidor:ruta (manual de OpenSSH)", url: "https://man.openbsd.org/ssh"}
+---
+
+::: {.paso tipo="comprender"}
+Para copiar entre tu Mac y un servidor hay dos herramientas:
+
+| | `scp` | `rsync` |
+|---|---|---|
+| Qué copia | todo, siempre | solo lo que ha cambiado (tamaño y fecha) |
+| Ensayo previo | no | `-n`: enseña qué haría sin hacerlo |
+| Uso típico | un fichero suelto | carpetas, proyectos, resultados |
+
+La sintaxis es la misma en los dos y en los dos sentidos:
+`origen destino`, donde un lado remoto se escribe `alias:ruta` (el alias de tu config).
+
+Dos detalles de `rsync` que conviene saber de memoria:
+
+- **La barra final del origen importa.** `datos/` copia *el contenido* de `datos`;
+  `datos` (sin barra) copia la carpeta entera, y crea `destino/datos/`.
+- **`--delete` borra en el destino** lo que no está en el origen. Nunca sin un `-n` antes.
+
+En esta sesión el servidor es una carpeta, `~/toolsdo-practicas/servidor-ficticio`. Con
+uno real solo cambias el destino: `$SRV/proyectos/eeg-mini/` pasa a ser
+`calculo:proyectos/eeg-mini/`.
+:::
+
+::: {.paso tipo="practicar"}
+**1. Preparar el «servidor».**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+SRV=~/toolsdo-practicas/servidor-ficticio
+mkdir -p $SRV/proyectos
+cd ~/toolsdo-practicas/eeg-mini
+git status -s
+```
+**Por qué `git status`.** Vas a copiar el proyecto tal como está: conviene saber si tiene
+cambios sin commit antes de subirlo.
+:::
+
+**2. Ensayar la subida y luego hacerla.** Se sube el código y los datos, pero no el
+historial de Git ni resultados antiguos.
+
+::: {.orden data-titulo="Revisar · ensayo"}
+```bash
+rsync -avn --exclude .git --exclude resultados/ ./ $SRV/proyectos/eeg-mini/
+```
+**Qué leer.** `-a` conserva permisos y fechas, `-v` enumera, `-n` (*dry run*) no copia nada.
+La lista debe tener `README.md`, `datos/`, `scripts/` y `src/`, y ni rastro de `.git`.
+:::
+
+::: {.orden data-titulo="Ejecutar · subida"}
+```bash
+rsync -av --exclude .git --exclude resultados/ ./ $SRV/proyectos/eeg-mini/
+rsync -av --exclude .git --exclude resultados/ ./ $SRV/proyectos/eeg-mini/
+```
+**Qué observar.** La segunda vez no copia ningún fichero: no ha cambiado nada. Esa es la
+ventaja de `rsync` frente a `scp` con proyectos grandes.
+:::
+
+**3. Trabajar «en el servidor» y traer los resultados.** Con un servidor real, el primer
+bloque sería `ssh calculo` y después las órdenes.
+
+::: {.orden data-titulo="Ejecutar · en el servidor"}
+```bash
+cd $SRV/proyectos/eeg-mini
+for s in S01 S02 S03; do bash scripts/procesar.sh $s; done
+cat resultados/resumen.csv
+cd ~/toolsdo-practicas/eeg-mini
+```
+:::
+
+::: {.orden data-titulo="Ejecutar · traer resultados"}
+```bash
+rsync -avn $SRV/proyectos/eeg-mini/resultados/ resultados/servidor/
+rsync -av  $SRV/proyectos/eeg-mini/resultados/ resultados/servidor/
+cat resultados/servidor/resumen.csv
+```
+:::
+
+**4. Lo que puede salir mal.**
+
+::: {.orden data-titulo="Diagnóstico · la barra final"}
+```bash
+rsync -avn $SRV/proyectos/eeg-mini/resultados resultados/servidor/
+```
+**Qué pasa.** Sin barra, `rsync` propone crear `resultados/servidor/resultados/resumen.csv`:
+una carpeta dentro de otra. Con `-n` lo ves antes de que ocurra.
+:::
+
+::: {.orden data-titulo="Diagnóstico · qué borraría --delete"}
+```bash
+touch $SRV/proyectos/eeg-mini/datos/sintetico/viejo.csv
+rsync -avn --delete --exclude .git --exclude resultados/ ./ $SRV/proyectos/eeg-mini/
+```
+**Qué leer.** `deleting datos/sintetico/viejo.csv`: con `--delete` el destino queda
+idéntico al origen y lo que solo existía allí desaparece. Útil para espejos; peligroso si el
+servidor tiene resultados que tú no tienes. Aquí no se ha borrado nada, porque había `-n`.
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+La rutina segura con un servidor real cabe en tres líneas:
+
+::: {.orden data-titulo="Revisar · rutina con un servidor real"}
+```bash
+rsync -avn --exclude .git ./ calculo:proyectos/eeg-mini/    # 1. ensayo
+rsync -av  --exclude .git ./ calculo:proyectos/eeg-mini/    # 2. subida
+rsync -av  calculo:proyectos/eeg-mini/resultados/ resultados/servidor/   # 3. bajada
+```
+:::
+
+Si Claude Code te propone un `rsync` con `--delete` o con rutas que no reconoces, pídele
+primero la versión con `-n` y lee la lista. Un fichero suelto y pequeño:
+`scp calculo:proyectos/eeg-mini/informe.pdf .` también vale.
+:::
+
+::: {.paso tipo="comprobar"}
+1. ¿Qué diferencia hay entre `rsync -av datos/ destino/` y `rsync -av datos destino/`?
+2. ¿Qué opción añades siempre antes de un `rsync` nuevo, y por qué?
+3. ¿Cuándo es peligroso `--delete`?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. Con barra se copia el contenido de `datos` en `destino/`; sin barra se crea
+   `destino/datos/`.
+2. `-n` (ensayo): enseña la lista de cambios sin tocar nada.
+3. Cuando el destino tiene ficheros que no están en el origen y que quieres conservar, como
+   resultados generados en el servidor.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Anota qué carpetas de tus proyectos subirías a un servidor y cuáles
+deberían quedarse siempre en el Mac.
+:::

@@ -1,0 +1,140 @@
+---
+title: "Trabajos largos que sobreviven a la desconexión"
+subtitle: "A06.4 · SSH y servidores"
+microsesion:
+  id: A06.4
+  duracion: 30
+  objetivo: "Lanzar un procesado largo que siga vivo aunque cierres la terminal o se corte la conexión, seguir su log y pararlo con seguridad."
+  requisitos:
+    - "A01.3 · Procesos, códigos de salida y errores"
+    - "A06.3 · Llevar y traer ficheros: scp y rsync"
+  evidencia: ejecutado
+  comprobado: "zsh 5.9 y nohup de macOS en el «servidor» de prácticas · 11/12/2026. tmux no está instalado en este Mac: su apartado sigue la documentación oficial."
+  referencias:
+    - {texto: "nohup (estándar POSIX)", url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/nohup.html"}
+    - {texto: "tmux: primeros pasos", url: "https://github.com/tmux/tmux/wiki/Getting-Started"}
+---
+
+::: {.paso tipo="comprender"}
+Cuando cierras una terminal, o se corta la conexión SSH, el sistema envía la señal
+**`HUP`** (*hang up*) a los procesos que dependían de ella, y casi todos se detienen. En un
+servidor eso significa perder horas de cálculo. Hay dos remedios:
+
+| Herramienta | Qué hace | Cuándo |
+|---|---|---|
+| `nohup orden > log 2>&1 &` | ignora `HUP`, manda la salida a un fichero y devuelve la terminal | un trabajo que no necesita que lo mires |
+| `tmux` | una terminal que sigue viva en el servidor; te desconectas y vuelves a ella | trabajo interactivo o varios procesos a la vez |
+
+Con los dos, lo que te cuenta el trabajo está en su **log**: `tail -f` lo sigue en directo
+y `Ctrl-C` deja de seguirlo **sin parar el trabajo**.
+:::
+
+::: {.paso tipo="practicar"}
+Sigues en el «servidor» de la sesión anterior.
+
+**1. Lanzar un trabajo largo.** `--lento` hace que el procesado tarde unos dos minutos.
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+cd ~/toolsdo-practicas/servidor-ficticio/proyectos/eeg-mini
+nohup bash scripts/procesar.sh S04 --lento > logs/S04.log 2>&1 &
+echo "PID del trabajo: $!"
+```
+**Qué leer.** `&` lo manda al fondo, `> logs/S04.log 2>&1` junta la salida normal y la de
+errores en el log, y `$!` es el número del último proceso lanzado: apúntalo.
+:::
+
+**2. Seguirlo, y comprobar que sobrevive.**
+
+::: {.orden data-titulo="Revisar"}
+```bash
+tail -f logs/S04.log
+```
+**Qué hacer.** Cuando veas un par de líneas, pulsa `Ctrl-C`: sales de `tail`, no del
+trabajo. Ahora **cierra la pestaña** de la terminal (en Warp, `⌘W`), abre otra y sigue.
+:::
+
+::: {.orden data-titulo="Revisar · después de cerrar la pestaña"}
+```bash
+cd ~/toolsdo-practicas/servidor-ficticio/proyectos/eeg-mini
+pgrep -fl "procesar.sh S04"
+cat logs/S04.log
+```
+:::
+
+```{.salida}
+85567 bash scripts/procesar.sh S04 --lento
+[S04] carga… hecho
+[S04] filtrado… hecho
+```
+
+El proceso sigue (tu PID será otro) y el log avanza. En un servidor real, lo mismo ocurre
+aunque te desconectes de `ssh`. Espera a que termine o pasa al paso 3.
+
+**3. Saber cómo terminó.** El código de salida de un trabajo en el fondo no se ve en la
+pantalla: hay que dejarlo escrito.
+
+::: {.orden data-titulo="Ejecutar · con el código en el log"}
+```bash
+nohup bash -c 'bash scripts/procesar.sh S05; echo "FIN código=$?"' > logs/S05.log 2>&1 &
+sleep 2; cat logs/S05.log
+```
+**Qué observar.** S05 tiene un canal anómalo a propósito: el log termina en
+`AVISO: la media de Oz de S05 es anómala…` y `FIN código=3`. Una línea `FIN` al final del log
+responde a la pregunta «¿acabó, y bien?» sin tener que estar delante.
+:::
+
+**4. Parar un trabajo con seguridad.**
+
+::: {.orden data-titulo="Diagnóstico · parar el trabajo largo"}
+```bash
+pgrep -fl "procesar.sh S04" || echo "ya había terminado"
+pkill -f "procesar.sh S04"
+pgrep -fl "procesar.sh S04" || echo "parado"
+```
+**Qué pasa.** `pkill -f` envía la señal `TERM` (una petición educada de terminar) a los
+procesos cuya orden completa contiene ese texto. Antes, `pgrep -fl` con el mismo patrón
+enseña **a quién** va a afectar: un patrón demasiado corto, como `bash`, pararía otros procesos.
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+En un servidor con `tmux` (suele estar instalado), la sesión de trabajo es así:
+
+::: {.orden data-titulo="Revisar · tmux en un servidor"}
+```bash
+ssh calculo
+tmux new -s eeg              # una sesión con nombre
+bash scripts/procesar.sh S01 --lento
+# Ctrl-b y después d: te separas; el proceso sigue
+exit                         # sales de ssh
+ssh calculo
+tmux attach -t eeg           # vuelves a la misma pantalla
+```
+:::
+
+En tu Mac, para un trabajo local largo, `caffeinate -i bash scripts/procesar.sh S01 --lento`
+impide que el Mac se duerma mientras dure. Y si Claude Code deja algo en el fondo, el paso 4
+(`pgrep -fl` antes de `pkill`) es la forma de encontrarlo y pararlo con seguridad.
+:::
+
+::: {.paso tipo="comprobar"}
+1. ¿Qué tres piezas de `nohup orden > log 2>&1 &` evitan, respectivamente, que se corte,
+   que se pierda la salida y que ocupe la terminal?
+2. Estás en `tail -f log` y pulsas `Ctrl-C`. ¿Qué se detiene?
+3. ¿Por qué conviene ejecutar `pgrep -fl patrón` antes de `pkill -f patrón`?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. `nohup` ignora la señal de desconexión, `> log 2>&1` guarda la salida y los errores, y
+   `&` lo manda al fondo.
+2. Solo `tail`. El trabajo sigue.
+3. Porque `pgrep` enseña exactamente qué procesos coinciden con el patrón y `pkill` los
+   pararía todos.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Anota qué procesos tuyos tardan más de unos minutos y si te convendría
+lanzarlos así.
+:::

@@ -232,6 +232,11 @@
       barraEtapa.style.setProperty("--hecho", ids.length ? hechas / ids.length : 0);
       barraEtapa.style.setProperty("--tocado", ids.length ? tocadas / ids.length : 0);
       texto(document.getElementById("td-etapa-cifra"), hechas + " de " + ids.length + " verificadas");
+      // Cifra de cada pestaña de semana: verificadas de esa semana.
+      document.querySelectorAll("[data-semana-cifra]").forEach((el) => {
+        const sem = d0.unidades.flatMap((u) => (u.sesiones || []).filter((x) => String(x.semana || 1) === el.dataset.semanaCifra));
+        texto(el, sem.filter((x) => nivel(e.sesiones[x.id]) === 3).length + "/" + sem.length);
+      });
     }
   }
   decora();
@@ -251,6 +256,32 @@
       if (b) texto(b, s.motivo === "retomar" ? "Retomar" : "Empezar");
       texto(detalle, { retomar: "La dejaste a medias.", continuar: "Sigues con la misma herramienta.", nueva: "Siguiente sesión pendiente." }[s.motivo]);
     }
+  }
+  // Pestañas de semanas de la portada: abre la de la siguiente sesión; flechas para moverse.
+  const tabs = Array.from(document.querySelectorAll(".td-semana-tabs [role=tab]"));
+  if (tabs.length) {
+    const abre = (tab, foco) => {
+      tabs.forEach((t) => {
+        const activa = t === tab;
+        t.setAttribute("aria-selected", activa);
+        t.tabIndex = activa ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !activa;
+      });
+      if (foco) tab.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => abre(t));
+      t.addEventListener("keydown", (ev) => {
+        const paso = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+        if (paso) { ev.preventDefault(); abre(tabs[(i + paso + tabs.length) % tabs.length], true); }
+      });
+    });
+    const sig = d && siguiente(lee(), d.unidades);
+    const item = sig && document.querySelector('.td-etapa a[data-sesion="' + sig.id + '"]');
+    const panel = item && item.closest("[data-semana]");
+    const tab = panel && tabs.find((t) => t.dataset.semana === panel.dataset.semana);
+    if (tab) abre(tab);
   }
   const form = document.getElementById("td-necesidad-form");
   if (form) form.addEventListener("submit", (ev) => {

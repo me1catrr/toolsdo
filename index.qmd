@@ -14,8 +14,8 @@ sidebar: false
     <h1 class="td-marca">Tools<span>Do</span></h1>
     <p class="td-lema"><span>Learn</span><span>Practice</span><span>Integrate</span></p>
     <p class="td-entradilla">Herramientas digitales para investigar y enseñar, aprendidas con
-      ejemplos de nuestros proyectos. Primera etapa: dominar la terminal, Warp y Git para
-      supervisar con criterio propio lo que hace Claude Code.</p>
+      ejemplos de nuestros proyectos. Primera etapa: terminal, Warp, Git, SSH y un Python
+      reproducible, para supervisar con criterio propio lo que hace Claude Code.</p>
   </div>
   <div class="td-mock" aria-hidden="true">
     <div class="td-mock-cab"><i></i><i></i><i></i><em>eeg-mini — zsh</em></div>
@@ -55,7 +55,7 @@ sidebar: false
 
 <section class="td-inicio-etapa">
   <div class="td-etapa-cab">
-    <h2>Etapa 1 · Terminal, Warp y Git</h2>
+    <h2>Etapa 1 · Entorno de trabajo</h2>
     <span id="td-etapa-cifra" class="td-etapa-cifra"></span>
   </div>
   <div id="td-etapa-progreso" class="td-progreso"><span class="td-progreso-tocado"></span><span class="td-progreso-hecho"></span></div>

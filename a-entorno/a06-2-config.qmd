@@ -1,0 +1,153 @@
+---
+title: "El fichero de configuración de SSH"
+subtitle: "A06.2 · SSH y servidores"
+microsesion:
+  id: A06.2
+  duracion: 30
+  objetivo: "Escribir alias de servidores en un fichero config, saltar por una pasarela y comprobar sin conectar qué hará ssh con cada nombre."
+  requisitos:
+    - "A06.1 · Claves SSH y el agente"
+  evidencia: simulado
+  comprobado: "OpenSSH 10.5p1 de macOS · 11/12/2026. Servidores ficticios (*.ejemplo.invalid): la configuración se comprueba con ssh -G, que no conecta."
+  referencias:
+    - {texto: "ssh_config (manual de OpenSSH)", url: "https://man.openbsd.org/ssh_config"}
+    - {texto: "ssh, opciones -F, -G y -J (manual de OpenSSH)", url: "https://man.openbsd.org/ssh"}
+---
+
+::: {.paso tipo="comprender"}
+Escribir `ssh -i ~/.ssh/id_ed25519 -J usuario@pasarela.uco.es usuario@calculo.uco.es`
+cada vez es largo y fácil de equivocar. El fichero `~/.ssh/config` guarda esos datos bajo
+un **alias**, y desde ese momento basta con `ssh calculo`. El alias sirve igual para `scp`,
+`rsync`, Git y las extensiones remotas de Cursor.
+
+```
+Host calculo                       ← el alias que escribirás
+    HostName calculo.uco.es        ← la dirección real
+    User usuario                   ← tu usuario en ese servidor
+    IdentityFile ~/.ssh/id_ed25519 ← qué clave usar
+    ProxyJump pasarela             ← entrar antes por otro alias
+```
+
+Tres reglas que explican casi todos los sustos:
+
+- SSH lee el fichero **de arriba abajo** y, para cada opción, se queda con **el primer valor**
+  que encuentra. Por eso los bloques concretos van arriba y `Host *` (valores por defecto) al
+  final.
+- **`ProxyJump`** salta por una pasarela: muchas redes universitarias solo dejan entrar por
+  una máquina de acceso.
+- **`ssh -G alias`** imprime la configuración final **sin conectar**: es la forma de revisar
+  un config, tuyo o propuesto por Claude Code.
+:::
+
+::: {.paso tipo="practicar"}
+Trabajarás con un config de prácticas y servidores **ficticios** (el dominio `.invalid` no
+existe por definición). La opción `-F` hace que `ssh` lea ese fichero y no el tuyo.
+
+**1. Escribir el config de prácticas.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+cd ~/toolsdo-practicas/ssh
+cat > config <<'EOF'
+Host pasarela
+    HostName pasarela.ejemplo.invalid
+    User usuario
+
+Host calculo
+    HostName calculo.ejemplo.invalid
+    User usuario
+    IdentityFile ~/toolsdo-practicas/ssh/clave-practica
+    ProxyJump pasarela
+    ServerAliveInterval 60
+
+Host *
+    AddKeysToAgent yes
+    UseKeychain yes
+EOF
+chmod 600 config
+```
+:::
+
+**2. Preguntar a `ssh` qué haría.**
+
+::: {.orden data-titulo="Revisar"}
+```bash
+ssh -F config -G calculo | grep -E "^(user|hostname|port|identityfile|proxyjump|serveraliveinterval|addkeystoagent) "
+```
+:::
+
+```{.salida}
+user usuario
+hostname calculo.ejemplo.invalid
+port 22
+serveraliveinterval 60
+identityfile ~/toolsdo-practicas/ssh/clave-practica
+addkeystoagent true
+proxyjump pasarela
+```
+
+Todo sale del bloque `calculo` menos `addkeystoagent`, que viene de `Host *`. `port 22` no
+está escrito: es el valor por defecto. `ServerAliveInterval 60` envía una señal cada minuto
+para que una conexión quieta no se corte.
+
+**3. La línea de órdenes manda sobre el fichero.**
+
+::: {.orden data-titulo="Revisar · otro puerto y un nombre sin bloque"}
+```bash
+ssh -F config -G calculo -p 2222 | grep "^port"
+ssh -F config -G otro-servidor | grep -E "^(user|hostname) "
+```
+**Qué leer.** Con `-p 2222` el puerto cambia aunque el fichero no lo diga. Para un nombre
+sin bloque propio, `ssh` usa el nombre tal cual y **tu usuario del Mac**: ese es el motivo
+de muchos `Permission denied` en servidores donde tu usuario es otro.
+:::
+
+**4. Intentar conectar.** El servidor no existe, así que el error es seguro y enseña el
+orden de los pasos.
+
+::: {.orden data-titulo="Diagnóstico · un nombre que no existe"}
+```bash
+ssh -F config -o ConnectTimeout=5 calculo true
+echo "código de salida: $?"
+```
+**Qué pasa.** `Could not resolve hostname pasarela.ejemplo.invalid`: falla **la pasarela**,
+porque `ProxyJump` va primero. El código de salida es 255, el que usa `ssh` para sus propios
+errores (los demás códigos vienen de la orden remota).
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+Para tu config real, mira primero qué tienes, sin cambiar nada:
+
+::: {.orden data-titulo="Revisar · tu configuración"}
+```bash
+ls -l ~/.ssh
+grep -n "^Host " ~/.ssh/config 2>/dev/null || echo "Todavía no tienes ~/.ssh/config"
+```
+:::
+
+Cuando tengas los datos de un servidor real (nombre, usuario, pasarela), copia el bloque
+`calculo` a `~/.ssh/config`, cambia los tres valores y comprueba con `ssh -G calculo` antes de
+conectar. Si Claude Code propone cambios en ese fichero, pídele el bloque y revísalo con
+`ssh -G`: es el más sensible de tu Mac después de las propias claves.
+:::
+
+::: {.paso tipo="comprobar"}
+1. Un bloque `Host *` al principio del fichero define `User otro`. ¿Qué usuario usará
+   `ssh calculo`?
+2. ¿Qué orden te dice, sin conectar, qué clave y qué pasarela usará `ssh calculo`?
+3. ¿Qué indica un código de salida 255 tras una orden `ssh`?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. `otro`: gana el primer valor encontrado. Por eso `Host *` va al final.
+2. `ssh -G calculo` (con `-F fichero` si no es tu config habitual).
+3. Que falló el propio `ssh` (nombre, red, clave o permisos), no la orden que querías
+   ejecutar en el servidor.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Anota los alias que te gustaría tener (servidor de cálculo, GitHub…)
+y qué datos te faltan para cada uno.
+:::

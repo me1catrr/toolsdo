@@ -1,0 +1,155 @@
+---
+title: "Homebrew: saber qué tienes antes de instalar"
+subtitle: "A07.1 · Homebrew y uv"
+microsesion:
+  id: A07.1
+  duracion: 30
+  objetivo: "Consultar qué herramientas tienes, de dónde vienen y cuáles están desfasadas, y decidir con criterio cuándo instalar o actualizar, sin hacerlo a ciegas."
+  requisitos:
+    - "A01.2 · Encadenar y filtrar salidas"
+  evidencia: ejecutado
+  comprobado: "Homebrew 7.0 · zsh 5.9 · 11/12/2026. Solo se han ejecutado consultas; instalar y actualizar quedan como órdenes para revisar."
+  referencias:
+    - {texto: "Homebrew: manual de brew", url: "https://docs.brew.sh/Manpage"}
+    - {texto: "Homebrew: variables de entorno (HOMEBREW_NO_AUTO_UPDATE)", url: "https://docs.brew.sh/Manpage#environment"}
+    - {texto: "Homebrew: Brewfile y brew bundle", url: "https://docs.brew.sh/Brew-Bundle-and-Brewfile"}
+    - {texto: "Homebrew: preguntas frecuentes", url: "https://docs.brew.sh/FAQ"}
+---
+
+::: {.paso tipo="comprender"}
+Homebrew instala en el Mac las herramientas de terminal que macOS no trae (o trae viejas):
+`git`, `gh`, `quarto`, `uv`, `tmux`… Todo va a `/opt/homebrew`, separado del sistema.
+
+| Palabra | Qué es | Ejemplo |
+|---|---|---|
+| *fórmula* | herramienta de terminal | `brew install tmux` |
+| *cask* | aplicación con ventana | `brew install --cask warp` |
+| *leaves* | lo que instalaste tú (no dependencias) | `brew leaves` |
+| *Brewfile* | lista de todo lo instalado, para repetirla en otro Mac | `brew bundle dump` |
+
+Una advertencia práctica: **muchas órdenes de `brew` actualizan Homebrew antes de
+ejecutarse** (no tus herramientas, sí el propio Homebrew y su catálogo). Para una consulta
+pura se evita con `HOMEBREW_NO_AUTO_UPDATE=1` delante.
+:::
+
+::: {.paso tipo="practicar"}
+Toda esta práctica es de consulta: no instala, actualiza ni borra nada.
+
+**1. Qué tienes y qué instalaste tú.**
+
+::: {.orden data-titulo="Revisar"}
+```bash
+export HOMEBREW_NO_AUTO_UPDATE=1
+brew --version
+brew leaves | wc -l
+brew leaves | head -20
+brew list --cask
+```
+**Qué leer.** `brew leaves` es la lista corta y útil: lo que pediste. `brew list` a secas
+incluye además cientos de dependencias que nadie instala a mano.
+:::
+
+**2. Una herramienta por dentro.**
+
+::: {.orden data-titulo="Revisar · git y tmux"}
+```bash
+brew info git | head -4
+which -a git
+brew info tmux | head -4
+brew deps tmux
+```
+:::
+
+```{.salida}
+==> git: 2.55.0 → stable 2.56.1 (bottled), HEAD
+Distributed revision control system
+https://git-scm.com
+Installed (on request)
+/opt/homebrew/bin/git
+/usr/bin/git
+```
+
+**Qué leer.** La flecha `2.55.0 → 2.56.1` dice que tienes una versión y existe otra más
+nueva. `which -a` revela **dos** `git`: el de Homebrew (primero en el `PATH`, el que se usa)
+y el de Apple. Si una ruta sale repetida, es que está dos veces en tu `PATH`: no es grave. En `tmux` verás `Not installed` y las dependencias que arrastraría: eso es lo
+que conviene mirar **antes** de instalar.
+
+**3. Qué está desfasado.**
+
+::: {.orden data-titulo="Revisar"}
+```bash
+brew outdated
+brew outdated | wc -l
+```
+**Qué leer.** Desfasado no significa roto. Actualizar es útil, pero en mitad de un proyecto
+puede cambiar el comportamiento de una herramienta (Quarto, Python…). Se actualiza cuando
+eliges, no cuando una orden lo decide por ti.
+:::
+
+**4. La lista para otro Mac.**
+
+::: {.orden data-titulo="Ejecutar · Brewfile en la carpeta de prácticas"}
+```bash
+brew bundle dump --file=~/toolsdo-practicas/Brewfile
+grep -c "^brew " ~/toolsdo-practicas/Brewfile
+grep -E '^(brew|cask) "(git|gh|tmux)"' ~/toolsdo-practicas/Brewfile
+which uv quarto
+```
+**Qué leer.** Un fichero de texto con una línea por herramienta (`brew "git"`,
+`cask "…"`) y un comentario que explica cada una. En un Mac nuevo,
+`brew bundle install --file=Brewfile` lo instala todo. Fíjate en `which`: si `uv` o `quarto`
+están en `~/.local/bin`, no vienen de Homebrew (se instalaron con su propio instalador) y no
+aparecerán en el Brewfile. Conviene saber de dónde viene cada herramienta para saber cómo
+se actualiza.
+
+Puede que `brew bundle dump` muestre antes un `Warning` con órdenes sugeridas
+(`brew uninstall --force …`). Es un aviso sobre datos internos de Homebrew: el Brewfile se
+escribe igualmente. No ejecutes esas órdenes sin entenderlas: eliminan paquetes.
+:::
+
+::: {.orden data-titulo="Diagnóstico · el sistema avisa"}
+```bash
+brew doctor
+```
+**Qué pasa.** `brew doctor` revisa la instalación y lista avisos. `Your system is ready to
+brew.` es el resultado limpio; si hay avisos, la mayoría son informativos. Léelos antes de
+arreglar nada y, si no los entiendes, pregúntalos antes de ejecutar lo que sugieren.
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+Instalar o actualizar es una decisión tuya. Cuando la tomes, esta es la secuencia, con un
+ejemplo real (tmux, que usarás en servidores):
+
+::: {.orden data-titulo="Revisar · instalar o actualizar con criterio"}
+```bash
+brew info tmux              # 1. qué es y qué arrastra
+brew install tmux           # 2. instalar
+brew upgrade git            # actualizar UNA herramienta concreta
+brew upgrade                # actualizarlo todo: mejor al acabar un proyecto, no en medio
+```
+:::
+
+En ToolsDo la norma es que Claude Code **no instala ni actualiza herramientas globales sin
+consultarte**. Si te lo propone, pídele el `brew info` de lo que quiere instalar y decide tú.
+:::
+
+::: {.paso tipo="comprobar"}
+1. ¿Qué diferencia hay entre `brew list` y `brew leaves`?
+2. Si `which -a python3` muestra dos rutas, ¿cuál se usa al escribir `python3`?
+3. ¿Para qué sirve `HOMEBREW_NO_AUTO_UPDATE=1` delante de una consulta?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. `list` enseña todo lo instalado, dependencias incluidas; `leaves` solo lo que instalaste
+   tú.
+2. La primera: es la que aparece antes en el `PATH`.
+3. Para que `brew` no actualice Homebrew y su catálogo antes de responder: la consulta no
+   cambia nada.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Anota cuántas herramientas tienes en `brew leaves`, cuántas están
+desfasadas y cuáles te parecen importantes de actualizar.
+:::

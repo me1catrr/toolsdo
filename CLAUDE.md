@@ -24,7 +24,8 @@ misma estética y metodología y sin duplicar contenidos.
 ## Estructura
 - `_temario.yml`: mapa de conocimientos (bloques A–E y L, unidades, sesiones). Es
   orientativo: una unidad se desarrolla solo cuando hace falta. Los identificadores (`A01`,
-  `A01.1`) son estables.
+  `A01.1`) son estables. Cada sesión lleva `semana:` (de la etapa en curso) y la portada la
+  agrupa en pestañas; los títulos de las semanas están en `temario.semanas`.
 - `_catalogo.yml`: necesidad → herramienta. Crece con cada sesión.
 - Microsesión = una página con cabecera `microsesion:` y cinco pasos visibles
   (`::: {.paso tipo="comprender|practicar|aplicar|comprobar|registrar"}`). Molde:

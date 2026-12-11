@@ -4,7 +4,7 @@
 --   ::: {#mapa}            bloques y unidades de _temario.yml
 --   ::: {#bloques}         tarjetas de acceso a los bloques (portada)
 --   ::: {#catalogo}        tabla de _catalogo.yml, con buscador
---   ::: {#etapa}           sesiones desarrolladas, en orden (portada)
+--   ::: {#etapa}           sesiones desarrolladas, por semanas y en orden (portada)
 --   ::: {#datos-toolsdo}   temario y catálogo en JSON para el JavaScript de la página
 --
 -- Así el contenido vive en un solo sitio (los .yml) y las páginas no lo repiten.
@@ -51,7 +51,8 @@ end
 local function sesiones(u)
   local r = {}
   for _, ses in ipairs(lista(u.sesiones)) do
-    table.insert(r, { id = s(ses.id), titulo = s(ses.titulo), href = s(ses.href) })
+    table.insert(r, { id = s(ses.id), titulo = s(ses.titulo), href = s(ses.href),
+                      semana = ses.semana and s(ses.semana) or "1" })
   end
   return r
 end
@@ -134,23 +135,49 @@ local function html_catalogo()
     '</tbody></table></div><p id="td-sin-resultados" class="td-vacio" hidden>Nada en el catálogo todavía. Apúntalo en la bandeja de CONTINUIDAD.md.</p>'
 end
 
--- Sesiones desarrolladas, en el orden del temario: el itinerario de la etapa en curso.
+-- Sesiones desarrolladas, en el orden del temario y agrupadas por semanas: el itinerario
+-- de la etapa en curso. Con más de una semana se dibujan pestañas; progreso.js abre la
+-- semana de la siguiente sesión pendiente. Sin JavaScript se ve la primera.
 local function html_etapa()
-  local partes = { '<ol class="td-etapa">' }
-  local n = 0
+  local grupos, orden = {}, {}
   for _, b in ipairs(lista(temario.bloques)) do
     for _, u in ipairs(lista(b.unidades)) do
       for _, x in ipairs(sesiones(u)) do
-        n = n + 1
-        table.insert(partes, string.format(
-          '<li><a class="td-etapa-item" href="%s" data-sesion="%s"><span class="td-etapa-num">%d</span>' ..
-          '<span class="td-etapa-txt"><small>%s · %s</small><b>%s</b></span>' ..
-          '<span class="td-etapa-estado" aria-hidden="true">%s</span></a></li>',
-          html_ruta(x.href), esc(x.id), n, esc(x.id), esc(s(u.titulo)), esc(x.titulo), icono("i-hecho")))
+        local w = tonumber(x.semana) or 1
+        if not grupos[w] then grupos[w] = {}; table.insert(orden, w) end
+        table.insert(grupos[w], { x = x, u = u })
       end
     end
   end
-  table.insert(partes, '</ol>')
+  table.sort(orden)
+  local titulos = {}
+  for _, w in ipairs(lista(temario.semanas)) do titulos[tonumber(s(w.n))] = s(w.titulo) end
+
+  local partes = { '<div class="td-semanas">' }
+  if #orden > 1 then
+    table.insert(partes, '<div class="td-semana-tabs" role="tablist" aria-label="Semanas de la etapa">')
+    for i, w in ipairs(orden) do
+      table.insert(partes, string.format(
+        '<button type="button" role="tab" id="td-tab-%d" aria-controls="td-semana-%d" aria-selected="%s" tabindex="%s" data-semana="%d">' ..
+        '<b>Semana %d</b><span>%s</span><em class="td-semana-cifra" data-semana-cifra="%d"></em></button>',
+        w, w, i == 1 and "true" or "false", i == 1 and "0" or "-1", w, w, esc(titulos[w] or ""), w))
+    end
+    table.insert(partes, '</div>')
+  end
+  for i, w in ipairs(orden) do
+    table.insert(partes, string.format('<ol class="td-etapa" id="td-semana-%d" data-semana="%d"%s%s>', w, w,
+      #orden > 1 and string.format(' role="tabpanel" aria-labelledby="td-tab-%d"', w) or "",
+      i == 1 and "" or " hidden"))
+    for n, e in ipairs(grupos[w]) do
+      table.insert(partes, string.format(
+        '<li><a class="td-etapa-item" href="%s" data-sesion="%s"><span class="td-etapa-num">%d</span>' ..
+        '<span class="td-etapa-txt"><small>%s · %s</small><b>%s</b></span>' ..
+        '<span class="td-etapa-estado" aria-hidden="true">%s</span></a></li>',
+        html_ruta(e.x.href), esc(e.x.id), n, esc(e.x.id), esc(s(e.u.titulo)), esc(e.x.titulo), icono("i-hecho")))
+    end
+    table.insert(partes, '</ol>')
+  end
+  table.insert(partes, '</div>')
   return table.concat(partes)
 end
 

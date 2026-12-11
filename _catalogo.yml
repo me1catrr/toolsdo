@@ -13,6 +13,13 @@ catalogo:
   - {necesidad: "Publicación estática", herramienta: "GitHub Pages", alternativa: "Si hace falta servidor o vistas previas: Vercel", unidades: "D04"}
   - {necesidad: "Aplicación privada con datos", herramienta: "Vercel + Supabase", alternativa: "Sin usuarios ni datos: GitHub Pages", unidades: "D05, D06"}
   - {necesidad: "Computación remota", herramienta: "SSH + infraestructura UCO", alternativa: "Si cabe en tu Mac: local", unidades: "A06, L07"}
+  - {necesidad: "Conectar a un servidor sin contraseña", herramienta: "Claves SSH (ed25519) con frase de paso y agente", alternativa: "", unidades: "A06.1"}
+  - {necesidad: "Recordar cómo se entra a cada servidor", herramienta: "~/.ssh/config con alias, comprobado con ssh -G", alternativa: "", unidades: "A06.2"}
+  - {necesidad: "Subir un proyecto o traer resultados del servidor", herramienta: "rsync (siempre con -n antes)", alternativa: "Un fichero suelto: scp", unidades: "A06.3"}
+  - {necesidad: "Que un cálculo largo no se corte al desconectar", herramienta: "nohup con log, o tmux en el servidor", alternativa: "En el Mac: caffeinate", unidades: "A06.4"}
+  - {necesidad: "Instalar o actualizar una herramienta de terminal", herramienta: "Homebrew (brew info antes de brew install)", alternativa: "Lista para otro Mac: Brewfile", unidades: "A07.1"}
+  - {necesidad: "Entorno de Python reproducible", herramienta: "uv (pyproject.toml + uv.lock, uv run)", alternativa: "En Julia: Project.toml y Manifest.toml (JuliaDo)", unidades: "A07.2"}
+  - {necesidad: "Montar un proyecto en otro Mac", herramienta: "git clone + uv sync --locked + rsync", alternativa: "", unidades: "A07.3"}
   - {necesidad: "Buscar en un proyecto", herramienta: "grep -rn y find", alternativa: "Proyectos muy grandes: ripgrep (rg), si lo instalas", unidades: "A01.1"}
   - {necesidad: "Resumir un log o una salida larga", herramienta: "Tuberías: grep, awk, sort, uniq", alternativa: "Mirar sin modificar: filtro de bloque de Warp", unidades: "A01.2, A02.1"}
   - {necesidad: "Saber si una orden ha ido bien", herramienta: "Código de salida ($?), && y ||", alternativa: "", unidades: "A01.3"}

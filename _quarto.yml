@@ -53,7 +53,7 @@ website:
           href: mapa.qmd
         - text: "Catálogo de herramientas"
           href: catalogo.qmd
-        - section: "Etapa 1 · Terminal, Git y Warp"
+        - section: "Semana 1 · Terminal, Warp y Git"
           contents:
             - a-entorno/a01-1-orientarse.qmd
             - a-entorno/a01-2-filtrar.qmd
@@ -62,6 +62,15 @@ website:
             - a-entorno/a03-1-cambios.qmd
             - a-entorno/a03-2-ramas.qmd
             - a-entorno/a04-1-sincronizar.qmd
+        - section: "Semana 2 · SSH, Homebrew y uv"
+          contents:
+            - a-entorno/a06-1-claves.qmd
+            - a-entorno/a06-2-config.qmd
+            - a-entorno/a06-3-rsync.qmd
+            - a-entorno/a06-4-largos.qmd
+            - a-entorno/a07-1-homebrew.qmd
+            - a-entorno/a07-2-uv.qmd
+            - a-entorno/a07-3-otro-equipo.qmd
         - text: "Plantilla de microsesión"
           href: plantilla/microsesion.qmd
         - text: "Mi aprendizaje"

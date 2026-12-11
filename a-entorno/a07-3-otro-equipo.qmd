@@ -1,0 +1,141 @@
+---
+title: "Laboratorio: el proyecto en otro equipo"
+subtitle: "A07.3 · Homebrew y uv"
+microsesion:
+  id: A07.3
+  duracion: 30
+  objetivo: "Reproducir eeg-mini desde cero en «otro Mac»: clonar, reconstruir el entorno de Python, traer los resultados del servidor y comprobar que todo coincide."
+  requisitos:
+    - "A04.1 · Sincronizar con el remoto y usar worktrees"
+    - "A06.3 · Llevar y traer ficheros: scp y rsync"
+    - "A07.2 · uv: un entorno de Python reproducible"
+  evidencia: ejecutado
+  comprobado: "git 2.55.0 · uv 0.13.5 · openrsync de macOS · 11/12/2026. El remoto local hace de GitHub y una carpeta hace de servidor."
+  referencias:
+    - {texto: "uv: bloquear y sincronizar (uv sync --locked)", url: "https://docs.astral.sh/uv/concepts/projects/sync/"}
+    - {texto: "git-clone", url: "https://git-scm.com/docs/git-clone"}
+---
+
+::: {.paso tipo="comprender"}
+Esta sesión junta las dos semanas. Es la situación de llegar al Mac de la Universidad (o a
+un servidor) y querer trabajar en un proyecto **exactamente** como en casa. Cada pieza viene
+de un sitio:
+
+| Pieza | Viene de | Orden |
+|---|---|---|
+| Código e historial | GitHub (aquí, `remoto-eeg-mini.git`) | `git clone` |
+| Entorno de Python | `uv.lock` del propio repo | `uv sync --locked` |
+| Resultados de cálculo | el servidor | `rsync` |
+| Herramientas (`git`, `uv`…) | Homebrew y sus instaladores | Brewfile, A07.1 |
+
+Si las cuatro piezas están bien guardadas, «otro Mac» se monta en minutos y sin memoria.
+:::
+
+::: {.paso tipo="practicar"}
+**1. Clonar en «otro Mac».** Es una carpeta nueva, `otro-mac`, que no comparte nada con
+tu `eeg-mini` salvo el remoto.
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+cd ~/toolsdo-practicas
+git clone remoto-eeg-mini.git otro-mac/eeg-mini
+cd otro-mac/eeg-mini
+git log --oneline -3
+ls
+```
+**Qué leer.** El último commit es el de la sesión anterior, «Añade un resumen en Python…»,
+y están `pyproject.toml` y `uv.lock`. No hay `.venv` ni `resultados/`: no viajan por Git.
+Si falta el commit, es que no hiciste el `git push` de A07.2.
+:::
+
+**2. Reconstruir el entorno, exactamente.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+uv sync --locked
+uv tree
+uv run analisis/resumen.py
+```
+**Qué leer.** `--locked` exige que `uv.lock` esté al día y lo instala **tal cual**, sin
+buscar versiones nuevas: `numpy` sale con la misma versión que en tu `eeg-mini`. El resumen
+coincide línea a línea con el de A07.2.
+:::
+
+**3. Traer los resultados del servidor.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+SRV=~/toolsdo-practicas/servidor-ficticio
+rsync -avn $SRV/proyectos/eeg-mini/resultados/ resultados/servidor/
+rsync -av  $SRV/proyectos/eeg-mini/resultados/ resultados/servidor/
+cat resultados/servidor/resumen.csv
+```
+:::
+
+**4. Comprobar que los dos equipos coinciden.**
+
+::: {.orden data-titulo="Revisar · comparar los dos Mac"}
+```bash
+cd ~/toolsdo-practicas
+rsync -a $SRV/proyectos/eeg-mini/resultados/ eeg-mini/resultados/servidor/   # tu Mac habitual, también al día
+git -C eeg-mini rev-parse --short HEAD
+git -C otro-mac/eeg-mini rev-parse --short HEAD
+diff <(cd eeg-mini && uv run analisis/resumen.py) <(cd otro-mac/eeg-mini && uv run analisis/resumen.py) && echo "mismos resultados"
+diff -r eeg-mini/resultados/servidor otro-mac/eeg-mini/resultados/servidor && echo "mismos datos del servidor"
+```
+**Qué leer.** La primera línea pone al día también tu `eeg-mini` de siempre: en A06.4
+el servidor generó resultados nuevos (S04, S05) que aún no habías traído. Después, el mismo
+identificador de commit en los dos, y los dos `diff` sin diferencias: código, entorno y resultados coinciden. `git -C carpeta` ejecuta Git en otra
+carpeta sin moverte, y `<( … )` pasa la salida de una orden a `diff` como si fuera un fichero.
+:::
+
+::: {.orden data-titulo="Diagnóstico · un lock desfasado"}
+```bash
+cd ~/toolsdo-practicas/otro-mac/eeg-mini
+sed -i '' 's/"numpy>=[^"]*"/"numpy>=2.5,<3"/' pyproject.toml
+uv sync --locked; echo "código: $?"
+git restore pyproject.toml
+```
+**Qué pasa.** Si cambias lo que pides en `pyproject.toml` sin rehacer `uv.lock`,
+`uv sync --locked` se niega (`The lockfile at uv.lock needs to be updated, but --locked
+was provided`) y devuelve el código 1. Es la alarma que quieres: avisa de que alguien tocó dependencias sin fijarlas.
+`git restore` deja el fichero como estaba.
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+La rutina de llegada a otro equipo, para cualquiera de tus proyectos:
+
+::: {.orden data-titulo="Revisar · llegar a otro Mac"}
+```bash
+cd ~/Proyectos/proyecto && git fetch && git status -sb   # ¿voy por detrás?
+git pull --ff-only                                        # ponerme al día
+uv sync --locked                                          # el entorno, exacto
+rsync -avn calculo:proyectos/proyecto/resultados/ resultados/servidor/   # ¿hay resultados nuevos?
+```
+:::
+
+Es la misma lógica que ToolsDo usa entre tus Mac: GitHub para el código, el lock para el
+entorno, iCloud para la ficha de continuidad. Cuando Claude Code trabaje en un equipo nuevo,
+estas cuatro órdenes son las que debería ejecutar primero, y las que tú puedes revisar.
+:::
+
+::: {.paso tipo="comprobar"}
+1. ¿Qué tres cosas no viajan con `git clone` y cómo llega cada una?
+2. ¿Qué diferencia hay entre `uv sync` y `uv sync --locked`?
+3. ¿Qué compruebas con `git rev-parse --short HEAD` en los dos equipos?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. El entorno (`.venv`, con `uv sync --locked`), los resultados del servidor (con
+   `rsync`) y las herramientas del sistema (con Homebrew y el Brewfile).
+2. `uv sync` puede actualizar `uv.lock` si `pyproject.toml` ha cambiado; con `--locked`
+   instala exactamente lo bloqueado y falla si el lock no está al día.
+3. Que los dos están en el mismo commit: el mismo código.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Este es el cierre de la segunda semana: anota qué parte de la
+rutina de llegada te gustaría tener como workflow de Warp (A02.1).
+:::

@@ -1,0 +1,136 @@
+---
+title: "Claves SSH y el agente"
+subtitle: "A06.1 · SSH y servidores"
+microsesion:
+  id: A06.1
+  duracion: 30
+  objetivo: "Entender qué es un par de claves, crear uno con frase de paso, reconocer su huella y saber qué parte se entrega a un servidor y cuál no sale nunca del Mac."
+  requisitos:
+    - "A01.3 · Procesos, códigos de salida y errores"
+  evidencia: ejecutado
+  comprobado: "OpenSSH 10.5p1 de macOS · zsh 5.9 · 11/12/2026. La clave se crea y se comprueba en local; el paso del servidor usa nombres ficticios y no se ha ejecutado."
+  referencias:
+    - {texto: "ssh-keygen (manual de OpenSSH)", url: "https://man.openbsd.org/ssh-keygen"}
+    - {texto: "ssh-add (manual de OpenSSH)", url: "https://man.openbsd.org/ssh-add"}
+    - {texto: "GitHub: generar una clave SSH y añadirla al agente", url: "https://docs.github.com/es/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent"}
+---
+
+::: {.paso tipo="comprender"}
+SSH abre una terminal en otro ordenador (un servidor de cálculo, por ejemplo) a través de
+una conexión cifrada. Para no escribir la contraseña cada vez se usa un **par de claves**:
+
+| Pieza | Fichero | Dónde vive | Se comparte |
+|---|---|---|---|
+| Clave **privada** | `id_ed25519` | Solo en tu Mac, con permisos `600` | **Nunca** |
+| Clave **pública** | `id_ed25519.pub` | En cada servidor, dentro de `~/.ssh/authorized_keys` | Sí, es su propósito |
+| **Huella** | (se calcula) | La muestra `ssh-keygen -l` | Sí: sirve para reconocer la clave |
+
+La **frase de paso** cifra la clave privada en el disco: si alguien copia el fichero, no le
+sirve sin ella. El **agente** (`ssh-agent`) guarda la clave descifrada mientras trabajas y,
+en el Mac, el **llavero** recuerda la frase para que no la escribas en cada conexión.
+
+En esta sesión todo ocurre en `~/toolsdo-practicas/ssh/`, una carpeta de prácticas: tu
+`~/.ssh` real no se toca.
+:::
+
+::: {.paso tipo="practicar"}
+**1. Crear un par de claves de prácticas.** `ssh-keygen` pedirá una frase de paso dos veces;
+invéntate una solo para hoy.
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+mkdir -p ~/toolsdo-practicas/ssh && chmod 700 ~/toolsdo-practicas/ssh
+cd ~/toolsdo-practicas/ssh
+ssh-keygen -t ed25519 -f clave-practica -C "practicas-toolsdo"
+ls -l
+```
+**Qué leer.** Dos ficheros: `clave-practica` con permisos `-rw-------` (solo tú lees y
+escribes) y `clave-practica.pub` con `-rw-r--r--` (cualquiera puede leerla, y no pasa nada).
+`ed25519` es el tipo de clave recomendado hoy: corta, rápida y segura.
+:::
+
+**2. Mirar las dos partes.**
+
+::: {.orden data-titulo="Revisar"}
+```bash
+cat clave-practica.pub
+ssh-keygen -lf clave-practica.pub
+head -1 clave-practica
+```
+:::
+
+```{.salida}
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI…  practicas-toolsdo
+256 SHA256:7ocqpC/Rid0YbTw7Xtulh5zCwOL/DGiW2ri2ZCaPioc practicas-toolsdo (ED25519)
+-----BEGIN OPENSSH PRIVATE KEY-----
+```
+
+Tu huella será otra: cada clave es única. La pública es **una sola línea**: tipo, clave y comentario. La huella `SHA256:…` es el
+resumen que te enseñará un servidor o GitHub para que compruebes que es tu clave. De la
+privada basta con ver la cabecera: no hace falta (ni conviene) mostrarla entera.
+
+**3. La frase de paso protege de verdad.**
+
+::: {.orden data-titulo="Diagnóstico · frase equivocada"}
+```bash
+ssh-keygen -y -f clave-practica -P "frase incorrecta"
+echo "código de salida: $?"
+```
+**Qué pasa.** `incorrect passphrase supplied to decrypt private key` y código distinto de 0.
+`ssh-keygen -y` reconstruye la pública a partir de la privada, pero solo si sabes la frase.
+Repite sin `-P …` y escríbela cuando la pida: ahora sí sale la línea de la pública.
+:::
+
+**4. El agente.** Comprueba qué claves tiene cargadas y añade la de prácticas solo un momento.
+
+::: {.orden data-titulo="Ejecutar · cargar y descargar del agente"}
+```bash
+ssh-add -l
+ssh-add clave-practica
+ssh-add -l
+ssh-add -d clave-practica
+ssh-add -l
+```
+**Qué leer.** `ssh-add` pide la frase una vez y, a partir de ahí, el agente firma por ti.
+`-d` la quita. No uses aquí `--apple-use-keychain`: guardaría la frase de prácticas en tu
+llavero de macOS, y eso se reserva para tu clave de verdad.
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+Con un servidor real (la UCO, por ejemplo) el procedimiento es el mismo, con tu clave
+habitual `~/.ssh/id_ed25519`:
+
+::: {.orden data-titulo="Revisar · entregar la pública a un servidor (ejemplo ficticio)"}
+```bash
+ssh-copy-id -i ~/.ssh/id_ed25519.pub usuario@calculo.ejemplo.invalid
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+```
+**Qué hace.** La primera orden añade tu línea `.pub` al `~/.ssh/authorized_keys` del
+servidor (te pedirá su contraseña una última vez). La segunda guarda la frase en el llavero.
+La primera vez que conectes, SSH enseñará la **huella del servidor** y preguntará si
+confías: compárala con la que te dé el servicio informático antes de escribir `yes`.
+:::
+
+Cuando Claude Code proponga algo con `ssh`, `scp` o `rsync`, ya sabes que solo usa tu clave
+a través del agente: nunca debería pedirte que copies ni enseñes el fichero privado.
+:::
+
+::: {.paso tipo="comprobar"}
+1. ¿Qué fichero copiarías a un servidor nuevo, `clave-practica` o `clave-practica.pub`?
+2. Si alguien se lleva tu clave privada, ¿qué la protege?
+3. ¿Para qué sirve comparar la huella `SHA256:…`?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. La pública, `clave-practica.pub`. La privada no sale nunca del Mac.
+2. La frase de paso, que la cifra en el disco. Por eso no se deja vacía.
+3. Para confirmar que una clave (tuya o del servidor) es la que crees, sin tener que
+   comparar la clave entera.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Anota si ya tienes una clave en `~/.ssh` (basta con `ls ~/.ssh`) y para
+qué servidores la usas: lo necesitarás en la próxima sesión.
+:::

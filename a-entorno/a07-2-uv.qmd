@@ -1,0 +1,149 @@
+---
+title: "uv: un entorno de Python reproducible"
+subtitle: "A07.2 · Homebrew y uv"
+microsesion:
+  id: A07.2
+  duracion: 30
+  objetivo: "Añadir a un proyecto un análisis en Python con sus dependencias fijadas, ejecutarlo con uv run y saber qué ficheros van a Git y cuáles no."
+  requisitos:
+    - "A03.1 · Leer qué ha cambiado: status, diff y commit"
+    - "A07.1 · Homebrew: saber qué tienes antes de instalar"
+  evidencia: ejecutado
+  comprobado: "uv 0.13.5 · Python 3.15 de Homebrew · numpy 2.5.5 · 11/12/2026, en una copia de eeg-mini."
+  referencias:
+    - {texto: "uv: trabajar en proyectos", url: "https://docs.astral.sh/uv/guides/projects/"}
+    - {texto: "uv: estructura de un proyecto (pyproject.toml, uv.lock, .venv)", url: "https://docs.astral.sh/uv/concepts/projects/layout/"}
+    - {texto: "uv: bloquear y sincronizar", url: "https://docs.astral.sh/uv/concepts/projects/sync/"}
+---
+
+::: {.paso tipo="comprender"}
+Un script de Python depende de librerías (`numpy`, `pandas`…) en versiones concretas. Si
+se instalan «a mano» en el Python del sistema, tarde o temprano dos proyectos piden versiones
+distintas y uno se rompe. `uv` le da a **cada proyecto su propio entorno** y apunta las
+versiones exactas:
+
+| Fichero | Qué es | ¿Va a Git? |
+|---|---|---|
+| `pyproject.toml` | lo que **pides**: «necesito numpy» | Sí |
+| `uv.lock` | lo que **se instaló**: numpy 2.5.5, con sus huellas | Sí |
+| `.venv/` | el entorno instalado, en la carpeta del proyecto | **No**: se reconstruye |
+
+Con `uv run script.py` el script se ejecuta siempre en el entorno del proyecto, sin
+«activar» nada. Es la pieza que hace reproducible un análisis en otro Mac o en un servidor.
+:::
+
+::: {.paso tipo="practicar"}
+Vas a añadir a `eeg-mini` un pequeño resumen en Python de los cinco sujetos sintéticos.
+
+**1. Convertir la carpeta en proyecto de uv.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+cd ~/toolsdo-practicas/eeg-mini
+git status -s
+uv --version
+uv init --bare --name eeg-mini-analisis
+cat pyproject.toml
+```
+**Qué leer.** `--bare` crea solo `pyproject.toml`, sin ficheros de ejemplo. Dentro verás el
+nombre, la versión de Python mínima (`requires-python`) y `dependencies = []`, todavía vacío.
+:::
+
+**2. Añadir una dependencia.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+uv add numpy
+grep -A2 "dependencies" pyproject.toml
+grep -c '^name = ' uv.lock
+ls -a
+```
+**Qué leer.** `uv add` hace tres cosas: escribe `numpy` en `pyproject.toml`, fija la versión
+exacta en `uv.lock` y crea `.venv` con numpy instalado. Necesita conexión la primera vez.
+:::
+
+**3. El análisis.**
+
+::: {.orden data-titulo="Ejecutar · escribir y ejecutar el script"}
+```bash
+mkdir -p analisis
+cat > analisis/resumen.py <<'EOF'
+"""Resumen de los cinco sujetos sintéticos: media y desviación del canal Oz."""
+from pathlib import Path
+import numpy as np
+
+for fichero in sorted(Path("datos/sintetico").glob("sujeto-*.csv")):
+    oz = np.loadtxt(fichero, delimiter=",", skiprows=1, usecols=4)
+    media = round(float(oz.mean()), 1) + 0.0
+    print(f"{fichero.stem}: {oz.size} muestras · Oz media {media:5.1f} µV · desv. {oz.std():5.2f}")
+EOF
+uv run analisis/resumen.py
+```
+:::
+
+```{.salida}
+sujeto-S01: 250 muestras · Oz media   0.0 µV · desv. 10.61
+sujeto-S02: 250 muestras · Oz media   0.0 µV · desv. 10.61
+sujeto-S03: 250 muestras · Oz media   0.0 µV · desv. 10.60
+sujeto-S04: 250 muestras · Oz media   0.0 µV · desv. 10.62
+sujeto-S05: 250 muestras · Oz media  25.0 µV · desv. 10.61
+```
+
+S05 vuelve a destacar: es el canal anómalo que ya conoces de `procesar.sh`.
+
+**4. Qué va a Git.**
+
+::: {.orden data-titulo="Revisar"}
+```bash
+git status -s
+uv run python -c "import sys; print(sys.executable)"
+```
+**Qué leer.** `git status` muestra `pyproject.toml`, `uv.lock` y `analisis/`, pero **no**
+`.venv`: uv deja dentro un `.gitignore` propio para que Git lo ignore. La segunda orden
+confirma que el Python que se usa es el de `.venv`, no el del sistema.
+:::
+
+::: {.orden data-titulo="Ejecutar · commit y subida"}
+```bash
+git add pyproject.toml uv.lock analisis
+git commit -m "Añade un resumen en Python gestionado con uv"
+git push origin main
+```
+:::
+
+::: {.orden data-titulo="Diagnóstico · sin uv run"}
+```bash
+python3 analisis/resumen.py
+```
+**Qué pasa.** Lo más probable es `ModuleNotFoundError: No module named 'numpy'`: el Python
+del sistema no tiene numpy, y está bien que no lo tenga. Si a ti te funciona, es que alguna
+vez se instaló numpy fuera de un proyecto. Con `uv run` no depende de eso.
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+Cuando Claude Code escriba código en Python para tus proyectos, pídele que use `uv`
+(`uv add` para dependencias, `uv run` para ejecutar) y revisa en el diff que `uv.lock`
+cambia junto a `pyproject.toml`. Si ves `pip install` sin entorno, o un `.venv` en el commit,
+algo no está bien. Lo mismo vale para Julia con su `Project.toml` y `Manifest.toml`: es la
+misma idea, y se trabaja en JuliaDo.
+:::
+
+::: {.paso tipo="comprobar"}
+1. ¿Qué fichero dice «necesito numpy» y cuál dice «se instaló numpy 2.5.5»?
+2. ¿Por qué `.venv` no va a Git?
+3. ¿Qué ventaja tiene `uv run script.py` sobre `python3 script.py`?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. `pyproject.toml` lo pide; `uv.lock` fija la versión exacta.
+2. Porque se reconstruye a partir de `uv.lock` en cada equipo, y ocupa mucho.
+3. Ejecuta con el entorno del proyecto, con las versiones fijadas, sin activar nada y sin
+   depender de lo que haya instalado en el sistema.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Anota qué proyectos tuyos tienen scripts de Python y si sabes con qué
+versiones de sus librerías funcionan.
+:::
