@@ -60,5 +60,5 @@ GitHub es la fuente oficial; cada Mac tiene su clon en `~/Proyectos/toolsdo` (ru
 ## Comprobaciones
 ```bash
 quarto render          # sin avisos de los filtros
-node --test pruebas/   # lógica de progreso
+node --test pruebas/*.test.mjs   # lógica de progreso
 ```

@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22
       - name: Lógica de progreso
-        run: node --test pruebas/
+        run: node --test pruebas/*.test.mjs
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: 1.10.19
