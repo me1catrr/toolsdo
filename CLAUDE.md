@@ -47,7 +47,7 @@ misma estética y metodología y sin duplicar contenidos.
   worktrees para agentes) va en ClaudeDo; Julia dentro de Quarto, en JuliaDo.
 
 ## Trabajo en varios equipos
-GitHub es la fuente oficial; cada Mac tiene su clon en `~/Proyectos/toolsdo` (rutas con
+GitHub (repo público, web en me1catrr.github.io/toolsdo, publicada por `.github/workflows/pruebas.yml` al subir a main) es la fuente oficial; cada Mac tiene su clon en `~/Proyectos/toolsdo` (rutas con
 `$HOME`, nunca absolutas). Un equipo a la vez.
 - **Al empezar.** El hook `SessionStart` hace `git fetch` e informa. Si la copia va por detrás
   o hay cambios sin commit, avisa antes de editar. Lee `_continuidad.md` (enlace a

@@ -5,7 +5,8 @@ herramientas digitales transversales de la investigación y la docencia: termina
 Quarto, Typst, visualización web, publicación y metodología reproducible.
 
 Forma parte de una colección personal: ClaudeDo (IA), JuliaDo (Julia) y ToolsDo
-(herramientas).
+(herramientas). Web: <https://me1catrr.github.io/toolsdo/>. Primera etapa: terminal, Warp
+y Git, con un proyecto de prácticas sintético (`practicas/crear-practica.sh`).
 
 ## Qué hay
 - **Mapa de conocimientos** (`_temario.yml`): seis bloques, A Entorno, B Documentación,
@@ -18,7 +19,7 @@ Forma parte de una colección personal: ClaudeDo (IA), JuliaDo (Julia) y ToolsDo
 ## Uso local
 ```bash
 quarto preview         # web en local
-node --test pruebas/   # pruebas
+node --test pruebas/*.test.mjs   # pruebas
 scripts/copia.sh       # copia verificada en iCloud (git bundle + SHA-256)
 ```
 

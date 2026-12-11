@@ -1,12 +1,17 @@
 # Pruebas en cada push y pull request: lógica de progreso y render completo de la web.
-# No publica nada. La publicación en GitHub Pages se añadirá cuando se autorice.
-name: Pruebas
+# En main, si todo pasa, publica la web en GitHub Pages (me1catrr.github.io/toolsdo).
+# El progreso personal no se publica: vive solo en el navegador de cada equipo.
+name: Pruebas y publicación
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
   pruebas:
     runs-on: ubuntu-latest
@@ -24,3 +29,23 @@ jobs:
         run: |
           quarto render 2>&1 | tee render.log
           ! grep -E "AVISO|WARN|ERROR" render.log
+      - name: Guardar la web generada
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  publicar:
+    needs: pruebas
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: despliegue
+        uses: actions/deploy-pages@v4
