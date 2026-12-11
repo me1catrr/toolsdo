@@ -17,9 +17,11 @@
   --td-menta: #5fd4c0;
 
   --td-tinta: #10262b; --td-texto: #1d2b2f; --td-suave: #56696d; --td-tenue: #7d8f92;
-  --td-borde: #e1e9ea; --td-borde-fuerte: #c8d7d9;
-  --td-superficie: #ffffff; --td-superficie-2: #f6f9f9; --td-superficie-3: #edf3f3;
-  --td-vidrio: rgba(255, 255, 255, .84);
+  /* Claro «papel»: fondo gris verdoso suave y tarjetas apenas más claras, sin blanco puro,
+     para reducir el deslumbramiento en sesiones largas. El texto mantiene contraste AAA. */
+  --td-borde: #d8e1e0; --td-borde-fuerte: #bfcdcc;
+  --td-superficie: #f6f8f6; --td-superficie-2: #eef2f0; --td-superficie-3: #e5ebe9;
+  --td-vidrio: rgba(234, 239, 237, .86);
   --td-foco: #137078;
 
   --td-sombra: 0 1px 2px rgba(16, 38, 43, .05), 0 4px 16px rgba(16, 38, 43, .05);
