@@ -566,6 +566,85 @@ body.quarto-dark .td-etapa-item[data-nivel="3"] .td-etapa-num { color: #06201f; 
 .td-mas:hover .td-i { transform: translateX(3px); }
 .td-pie-portada { font-size: .88rem; color: var(--td-suave); margin: 2rem 0 1rem; }
 
+/* Portada de una pantalla: en ventanas de escritorio todo cabe sin desplazarse y se
+   reparte el alto disponible (--td-alto lo calcula interfaz.js). Tamaños con clamp() y vh
+   para que se ajuste a cualquier ventana; si es baja o estrecha, se apila y se desplaza. */
+.td-inicio-etapa .td-etapa-cab { margin-top: 2.4rem; }
+.td-inicio-bloques { margin-top: 2.4rem; }
+.td-inicio-bloques .td-camino-cab .td-mas { margin-left: auto; }
+.td-inicio-izq { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+.td-necesidad .td-sugerencias { margin-bottom: 0; }
+
+@media (min-width: 992px) and (min-height: 600px) {
+  body:has(.td-inicio) main.content { margin-top: 0; padding-top: 0; }
+  body:has(.td-inicio) #title-block-header, body:has(.td-inicio) .page-navigation { display: none; }
+  .td-inicio {
+    --g: clamp(.5rem, 1.4vh, 1rem);
+    min-height: var(--td-alto, auto);
+    display: grid; gap: var(--g);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "heroe heroe" "cont etapa" "izq bloques";
+    padding: var(--g) 0;
+  }
+  /* héroe */
+  .td-inicio .td-heroe { grid-area: heroe; margin: 0; padding: clamp(.7rem, 2vh, 1.6rem) clamp(1.4rem, 3vw, 2.4rem); gap: 2.5rem; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+  .td-inicio .td-entradilla { max-width: none; font-size: clamp(.88rem, 1.8vh, 1.04rem); line-height: 1.55; margin-bottom: 0; }
+  .td-inicio .td-antetitulo { margin-bottom: clamp(.2rem, .8vh, .6rem); }
+  .td-inicio .td-marca { font-size: clamp(1.9rem, 5vh, 3.4rem); margin-bottom: clamp(.2rem, .7vh, .5rem); }
+  .td-inicio .td-lema { margin-bottom: clamp(.35rem, 1.1vh, 1rem); }
+  .td-inicio .td-mock { font-size: clamp(.64rem, 1.3vh, .78rem); line-height: 1.45; }
+  .td-inicio .td-mock-cab { padding: clamp(.3rem, .8vh, .55rem) .8rem; }
+  .td-inicio .td-mock-bloque { padding: clamp(.22rem, .75vh, .55rem) .95rem; }
+  .td-inicio .td-mock-bloque samp { margin-top: .1rem; }
+
+  /* columna izquierda: continuar y buscar */
+  .td-inicio .td-continuar { grid-area: cont; margin: 0; flex-direction: column; align-items: stretch; justify-content: space-between; gap: .8rem; padding: clamp(.9rem, 2.2vh, 1.5rem) 1.3rem; }
+  .td-inicio .td-continuar-boton { margin-left: 0; align-self: flex-start; }
+  .td-inicio .td-continuar-sesion { font-size: clamp(1.05rem, 2.4vh, 1.3rem); }
+  .td-inicio-izq { grid-area: izq; margin: 0; }
+  .td-inicio .td-necesidad { height: 100%; padding: clamp(.7rem, 1.6vh, 1.1rem) 1.2rem; }
+  .td-inicio .td-camino-cab { margin-bottom: clamp(.35rem, 1vh, .75rem); }
+  .td-inicio .td-camino-cab h2 { font-size: 1rem !important; }
+  .td-inicio .td-fila .td-boton { padding-inline: .9rem; }
+  .td-inicio .td-sugerencias { margin-top: .5rem; }
+
+  /* etapa */
+  .td-inicio-etapa { grid-area: etapa; display: flex; flex-direction: column; min-height: 0;
+    padding: clamp(.75rem, 1.7vh, 1.2rem) 1.2rem; border: 1px solid var(--td-borde); border-radius: var(--td-radio); background: var(--td-superficie); }
+  .td-inicio-etapa .td-etapa-cab { margin: 0 0 .45rem; }
+  .td-inicio-etapa .td-etapa-cab h2 { font-size: 1rem !important; }
+  .td-inicio-etapa .td-progreso { margin-bottom: clamp(.45rem, 1.2vh, .9rem); }
+  .td-inicio-etapa #etapa { flex: 1; display: flex; }
+  .td-inicio .td-etapa { flex: 1; margin: 0; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); grid-auto-rows: 1fr; gap: clamp(.35rem, .9vh, .6rem); }
+  .td-inicio .td-etapa-item { padding: clamp(.3rem, .8vh, .7rem) .75rem; gap: .6rem; }
+  .td-inicio .td-etapa-num { width: 1.75rem; height: 1.75rem; font-size: .76rem; }
+  .td-inicio .td-etapa-txt b { font-size: clamp(.82rem, 1.7vh, .94rem); line-height: 1.25; }
+
+  /* bloques: una tarjeta compacta por bloque */
+  .td-inicio-bloques { grid-area: bloques; margin: 0; padding: clamp(.7rem, 1.6vh, 1.1rem) 1.2rem;
+    border: 1px solid var(--td-borde); border-radius: var(--td-radio); background: var(--td-superficie); }
+  .td-inicio .td-tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem .6rem; margin: 0; }
+  .td-inicio .td-tarjeta { align-items: center; gap: .6rem; padding: clamp(.25rem, .7vh, .5rem) .5rem; }
+  .td-inicio .td-tarjeta-ico { width: 1.75rem; height: 1.75rem; }
+  .td-inicio .td-tarjeta b { font-size: .88rem; }
+  .td-inicio .td-tarjeta > span:last-child { min-width: 0; }
+  .td-inicio .td-tarjeta span span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .76rem; }
+}
+@media (min-width: 992px) and (min-height: 600px) and (max-height: 820px) {
+  /* ventanas bajas: sin la línea secundaria de bloques y sesiones */
+  .td-inicio .td-tarjeta span span, .td-inicio .td-etapa-txt small { display: none; }
+  .td-inicio .td-etapa { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
+  .td-inicio .td-etapa-num { width: 1.5rem; height: 1.5rem; font-size: .72rem; }
+  .td-inicio .td-etapa-item .td-estado { width: 1.1rem; height: 1.1rem; }
+}
+@media (min-width: 992px) and (min-height: 600px) and (max-height: 700px) {
+  .td-inicio .td-antetitulo { display: none; }
+  .td-inicio .td-continuar .td-detalle, .td-inicio .td-entradilla, .td-inicio .td-mock { display: none; }
+  .td-inicio { grid-template-columns: minmax(0, 3.2fr) minmax(0, 8.8fr); }
+  .td-inicio .td-heroe { align-items: center; }
+}
+
 /* ------------------------------------------------------------ 8. mapa y catálogo */
 .td-leyenda { display: flex; flex-wrap: wrap; gap: .4rem .9rem; margin: .5rem 0 1.4rem; font-size: .8rem; color: var(--td-suave); }
 .td-leyenda .td-chip { pointer-events: none; }

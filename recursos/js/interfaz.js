@@ -16,7 +16,17 @@
 
   // Altura de la barra superior, para que la barra de pasos se pegue justo debajo.
   const cabecera = document.getElementById("quarto-header");
-  const mideCabecera = () => raiz.style.setProperty("--td-nav", (cabecera ? cabecera.offsetHeight : 0) + "px");
+  const inicio = document.querySelector(".td-inicio");
+  const pie = document.querySelector("footer.footer, .nav-footer");
+  const mideCabecera = () => {
+    raiz.style.setProperty("--td-nav", (cabecera ? cabecera.offsetHeight : 0) + "px");
+    // Portada: alto disponible entre su borde superior y el pie, para llenar la ventana.
+    if (inicio) {
+      const arriba = inicio.getBoundingClientRect().top + window.scrollY;
+      const abajo = pie ? pie.offsetHeight : 0;
+      raiz.style.setProperty("--td-alto", Math.max(0, window.innerHeight - arriba - abajo) + "px");
+    }
+  };
   mideCabecera();
   window.addEventListener("resize", mideCabecera, { passive: true });
 
