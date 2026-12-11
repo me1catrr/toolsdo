@@ -1,0 +1,30 @@
+---
+title: "Actualidad"
+toc: false
+---
+
+Novedades relevantes de las herramientas que usamos. Una revisión breve a la semana, con
+los changelogs y la documentación oficial. Cada novedad pasa por tres estados:
+
+- **Información**: se ha publicado y la anotamos.
+- **Evaluada**: sabemos si nos afecta y cómo podría aplicarse a nuestros proyectos.
+- **Propuesta**: merece una sesión o un cambio en una unidad. Solo entra en el temario con
+  la aprobación de Rafael.
+
+## Ficha de una novedad
+
+| Campo | Contenido |
+|---|---|
+| Fecha | Fecha de publicación de la novedad (DD/MM/AAAA) |
+| Herramienta y versión | Por ejemplo, Quarto 1.10 |
+| Fuente oficial | Enlace al changelog, la nota de versión o el repositorio original |
+| Qué cambia | Una o dos frases |
+| Relevancia | Alta, media o baja para nuestro trabajo |
+| Aplicación | En qué proyecto o sesión podría usarse |
+| ¿Afecta a una unidad? | Sí (cuál) o no |
+| Estado | Información, evaluada o propuesta |
+
+## Novedades
+
+Todavía no hay novedades registradas. La primera revisión se hará con el prototipo de la
+Fase 2.

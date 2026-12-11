@@ -1,0 +1,127 @@
+---
+title: "Leer qué ha cambiado: status, diff y commit"
+subtitle: "A03.1 · Git"
+microsesion:
+  id: A03.1
+  duracion: 30
+  objetivo: "Saber en todo momento qué ha cambiado en un repositorio, en qué estado está cada cambio y cómo queda registrado en un commit."
+  requisitos:
+    - "A01.1 · Orientarse y buscar en un proyecto"
+  evidencia: ejecutado
+  comprobado: "git 2.55.0 (mensajes en español) · zsh 5.9 · 11/12/2026"
+  referencias:
+    - {texto: "Pro Git, cap. 2: Fundamentos de Git", url: "https://git-scm.com/book/es/v2/Fundamentos-de-Git-Guardar-cambios-en-el-Repositorio"}
+    - {texto: "git-status", url: "https://git-scm.com/docs/git-status"}
+    - {texto: "git-diff", url: "https://git-scm.com/docs/git-diff"}
+    - {texto: "git-log", url: "https://git-scm.com/docs/git-log"}
+---
+
+::: {.paso tipo="comprender"}
+Un cambio pasa por tres sitios:
+
+1. **Directorio de trabajo**: el fichero tal como está en disco. Al editarlo, Git lo ve
+   *modificado*.
+2. **Área de preparación** (*staging*): lo que has elegido con `git add` para el próximo
+   commit.
+3. **Historial**: los commits. Cada uno guarda una foto del proyecto, un autor, una fecha,
+   un mensaje y un identificador (`940eab6`).
+
+Tres órdenes bastan para saber dónde está cada cosa: `git status` (qué hay en cada sitio),
+`git diff` (qué ha cambiado exactamente) y `git log` (qué se ha registrado). Son las que
+debes lanzar cada vez que Claude Code dice «he hecho los cambios»: antes de aceptar, mira.
+:::
+
+::: {.paso tipo="practicar"}
+Los mensajes de Git salen en español o en inglés según la configuración de tu Mac; aquí
+aparecen en español. Los identificadores de commit de `eeg-mini` son los mismos en todos
+los ordenadores porque el historial se genera con fechas fijas.
+
+**1. Estado y historial.**
+
+::: {.orden data-titulo="Revisar"}
+```bash
+cd ~/toolsdo-practicas/eeg-mini
+git status
+git log --oneline -5
+git show --stat HEAD
+```
+**Qué leer.** `git status` dice en qué rama estás y si hay cambios; si hiciste la sesión de
+Warp, verás `.warp/` como fichero *sin seguimiento* (Git aún no lo vigila). `git show --stat`
+resume el último commit: `940eab6 Sube a 45 Hz el corte superior del filtro`, un fichero, una
+línea cambiada.
+:::
+
+**2. Leer un diff.**
+
+::: {.orden data-titulo="Revisar"}
+```bash
+git diff HEAD~1 HEAD
+```
+:::
+
+```{.diff .salida}
+--- a/src/filtros.jl
++++ b/src/filtros.jl
+@@ -1,5 +1,5 @@
+ """Filtro paso banda de los canales EEG (Butterworth, fase cero)."""
+-function filtro_banda(x, fs; f_baja = 1.0, f_alta = 40.0, orden = 4)
++function filtro_banda(x, fs; f_baja = 1.0, f_alta = 45.0, orden = 4)
+```
+
+Las líneas con `-` son como estaban; las de `+`, como quedan. `@@ -1,5 +1,5 @@` indica que
+el fragmento empieza en la línea 1 y abarca 5 líneas. `HEAD` es el último commit y `HEAD~1`,
+el anterior.
+
+**3. Un cambio tuyo, de principio a fin.** Imagina que Claude propone bajar el umbral de
+componentes oculares. Hazlo tú y sigue el cambio por los tres sitios.
+
+::: {.orden data-titulo="Ejecutar · por bloques"}
+```bash
+sed -i '' 's/umbral = 0.8/umbral = 0.7/' src/ica.jl
+git status -s
+git diff
+git add src/ica.jl
+git status -s
+git diff --staged
+git commit -m "Baja a 0,7 el umbral de componentes oculares"
+git log --oneline -3
+git status -sb
+```
+**Qué observar.** `git status -s` pasa de ` M` (modificado, sin preparar) a `M ` (preparado).
+Tras `git add`, `git diff` ya no enseña nada y el cambio aparece en `git diff --staged`.
+Al final, `## main...origin/main [adelante 1]`: tienes un commit que el remoto aún no tiene.
+:::
+
+::: {.orden data-titulo="Diagnóstico · «no veo mi cambio en el diff»"}
+```bash
+git diff            # solo lo NO preparado
+git diff --staged   # solo lo preparado
+git diff HEAD       # todo lo que difiere del último commit
+```
+**Qué pasa.** Es la confusión más frecuente: si ya hiciste `git add`, `git diff` sale vacío.
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+Cuando Claude Code termine una tarea en OpenNeuroMIND o en el motor, antes de aceptar:
+`git status -s` para ver qué ficheros ha tocado (¿alguno inesperado?), `git diff --stat`
+para el tamaño y `git diff fichero` para leer lo importante. Si ha hecho commits,
+`git log --oneline -5` y `git show <id>` te dicen qué ha registrado y con qué mensaje.
+:::
+
+::: {.paso tipo="comprobar"}
+1. `git status -s` muestra `MM src/ica.jl`. ¿Qué significa?
+2. ¿Qué orden te enseña lo que entrará en el próximo commit?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. El fichero tiene cambios preparados (primera `M`) **y** otros posteriores sin preparar
+   (segunda `M`): hiciste `git add` y luego volviste a editarlo.
+2. `git diff --staged`.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Si `git status` te ha mostrado algo que no sabías interpretar, cópialo
+en la duda.
+:::

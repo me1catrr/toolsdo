@@ -1,0 +1,144 @@
+---
+title: "Sincronizar con el remoto y usar worktrees"
+subtitle: "A04.1 · GitHub y worktrees"
+microsesion:
+  id: A04.1
+  duracion: 30
+  objetivo: "Saber si tu copia va por delante o por detrás de GitHub, sincronizarla sin conflictos y revisar una rama en un worktree aparte."
+  requisitos:
+    - "A03.2 · Ramas, fusiones y vuelta atrás"
+  evidencia: ejecutado
+  comprobado: "git 2.55.0 (mensajes en español) con un remoto local que hace de GitHub · 11/12/2026"
+  referencias:
+    - {texto: "Pro Git, cap. 2.5: Trabajar con remotos", url: "https://git-scm.com/book/es/v2/Fundamentos-de-Git-Trabajar-con-Remotos"}
+    - {texto: "git-fetch", url: "https://git-scm.com/docs/git-fetch"}
+    - {texto: "git-pull", url: "https://git-scm.com/docs/git-pull"}
+    - {texto: "git-worktree", url: "https://git-scm.com/docs/git-worktree"}
+---
+
+::: {.paso tipo="comprender"}
+Tu copia local y GitHub son dos repositorios. Se sincronizan con tres órdenes:
+
+| Orden | Qué hace | ¿Toca tus ficheros? |
+|---|---|---|
+| `git fetch` | trae la información del remoto a `origin/main` | No |
+| `git pull --ff-only` | avanza tu `main` hasta `origin/main`, solo si no hay divergencia | Sí |
+| `git push` | sube tus commits al remoto | No |
+
+`git status -sb` resume la relación: `[adelante 2]` (tienes commits sin subir),
+`[detrás 1]` (el remoto tiene algo que tú no) o las dos cosas, que es una **divergencia**.
+La regla para trabajar en tres ordenadores sale de aquí: al empezar, `fetch` y `pull`; al
+terminar, `push`. Así nunca divergen.
+
+Un **worktree** es una segunda carpeta de trabajo del mismo repositorio, con otra rama
+sacada. Sirve para revisar o probar una rama sin tocar la tuya. Claude Code los usa para
+aislar tareas; aquí aprendes a reconocerlos e inspeccionarlos (cómo los usa Claude se ve en
+ClaudeDo).
+:::
+
+::: {.paso tipo="practicar"}
+El proyecto de prácticas tiene un remoto local, `~/toolsdo-practicas/remoto-eeg-mini.git`,
+que hace de GitHub. Nada sale de tu Mac.
+
+**1. Subir lo tuyo.**
+
+::: {.orden data-titulo="Ejecutar · subir lo tuyo"}
+```bash
+cd ~/toolsdo-practicas/eeg-mini
+git switch main
+git status -sb
+git log --oneline origin/main..main
+git push
+git status -sb
+```
+**Qué observar.** Antes del `push`, `[adelante N]` con los commits de las sesiones
+anteriores; después, la línea queda limpia: `## main...origin/main`.
+:::
+
+**2. Alguien trabaja «en el despacho».** Este guion clona el remoto en otra carpeta, hace
+un commit y lo sube, como si fuera otro de tus ordenadores.
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+bash ~/Proyectos/toolsdo/practicas/otro-ordenador.sh
+git status -sb
+```
+**Qué observar.** Sigue diciendo que estás al día: tu copia aún no lo sabe.
+:::
+
+**3. Enterarse sin tocar nada, y luego actualizar.**
+
+::: {.orden data-titulo="Ejecutar · por bloques"}
+```bash
+git fetch
+git status -sb
+git log --oneline main..origin/main
+git diff main origin/main --stat
+git pull --ff-only
+git status -sb
+```
+**Qué observar.** Tras `fetch`: `[detrás 1]` y el commit «Añade cómo citar el proyecto
+(hecho en el despacho)». Revisas qué trae y, después, `pull --ff-only` responde
+`Fast-forward`.
+:::
+
+::: {.orden data-titulo="Diagnóstico · la divergencia que hay que evitar"}
+```bash
+echo "nota de casa" >> README.md && git commit -qam "Nota escrita en casa"
+(cd ../otro-mac && echo "nota del despacho" >> README.md \
+  && git commit -qam "Nota escrita en el despacho" && git push -q)
+git fetch && git status -sb
+git pull --ff-only
+```
+**Qué pasa.** `[adelante 1, detrás 1]` y `fatal: No es posible hacer fast-forward, abortando.`
+Es lo que ocurre si trabajas en dos ordenadores sin subir al terminar. `--ff-only` se
+niega a mezclar a ciegas y no toca nada. Para salir: `git pull --rebase` (pone tu commit
+encima del remoto; aquí chocará en `README.md` y lo resuelves como en A03.2) o pregunta
+antes de seguir.
+:::
+
+**4. Revisar una rama en un worktree.**
+
+::: {.orden data-titulo="Ejecutar · por bloques"}
+```bash
+git worktree add ../eeg-mini-revision claude/ventana-hann
+git worktree list
+cd ../eeg-mini-revision
+git status -sb
+grep -n "ventana =" src/espectro.jl
+cd ../eeg-mini
+grep -n "ventana =" src/espectro.jl
+git worktree remove ../eeg-mini-revision
+git worktree list
+```
+**Qué observar.** `git worktree list` muestra dos carpetas, cada una con su rama. En la de
+revisión la ventana es `:hann`; en `eeg-mini`, la que dejaste en A03.2. Al quitar el
+worktree se borra esa carpeta, pero la rama sigue existiendo (`git branch`).
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+Tu rutina de inicio y cierre de jornada en ToolsDo, OpenNeuroMIND o FIM es exactamente esta:
+`git fetch && git status -sb` al empezar y, si dice `[detrás]`, `git pull --ff-only`; al
+terminar, `git status -sb` y `git push`. Y si Claude Code ha dejado trabajo en un worktree,
+`git worktree list` te dice dónde está y en qué rama, para revisarlo con
+`git -C <carpeta> diff main...`.
+:::
+
+::: {.paso tipo="comprobar"}
+1. `git status -sb` dice `[detrás 3]`. ¿Qué haces antes de editar nada?
+2. ¿Qué diferencia hay entre `git fetch` y `git pull`?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. Mirar qué trae (`git log --oneline main..origin/main`) y actualizar con
+   `git pull --ff-only`. Así tus cambios irán encima de los del otro ordenador.
+2. `fetch` solo descarga y actualiza `origin/main`; `pull` además mueve tu rama y cambia tus
+   ficheros.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Con esta sesión cierras la primera semana: apunta qué te ha resultado
+más útil y qué te ha sobrado, para ajustar la siguiente.
+:::

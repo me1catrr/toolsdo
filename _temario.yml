@@ -1,0 +1,90 @@
+# Mapa de conocimientos de ToolsDo: fuente única de bloques, unidades y sesiones.
+# Es un mapa orientativo, no un programa: una unidad se desarrolla solo cuando hace falta.
+# Los identificadores (A01, A01.1…) son estables: no se renumeran una vez publicados.
+# Etapa 1 (prioridad): terminal, Warp y Git (A01–A04). Lo demás espera a que haga falta.
+# Fuera del mapa por decisión de Rafael (11-12-2026): LaTeX (ya lo domina) y HTML/CSS
+# (Claude Code lo resuelve); el SVG necesario para figuras va en B05.
+#
+# Unidad:  id, titulo, nota (opcional), optativa (opcional), sesiones (lista, vacía hasta desarrollarla)
+# Sesión:  id, titulo, href (ruta del .qmd desde la raíz)
+temario:
+  bloques:
+    - id: A
+      titulo: "Entorno"
+      resumen: "Terminal, Warp, Git, GitHub, Cursor y SSH"
+      unidades:
+        - {id: A00, titulo: "Evaluación inicial y puesta a punto"}
+        - id: A01
+          titulo: "Terminal, Zsh y Bash"
+          sesiones:
+            - {id: A01.1, titulo: "Orientarse y buscar en un proyecto", href: "a-entorno/a01-1-orientarse.qmd"}
+            - {id: A01.2, titulo: "Encadenar y filtrar salidas", href: "a-entorno/a01-2-filtrar.qmd"}
+            - {id: A01.3, titulo: "Procesos, códigos de salida y errores", href: "a-entorno/a01-3-procesos.qmd"}
+        - id: A02
+          titulo: "Warp"
+          sesiones:
+            - {id: A02.1, titulo: "Trabajar por bloques en Warp", href: "a-entorno/a02-1-bloques.qmd"}
+        - id: A03
+          titulo: "Git"
+          sesiones:
+            - {id: A03.1, titulo: "Leer qué ha cambiado: status, diff y commit", href: "a-entorno/a03-1-cambios.qmd"}
+            - {id: A03.2, titulo: "Ramas, fusiones y vuelta atrás", href: "a-entorno/a03-2-ramas.qmd"}
+        - id: A04
+          titulo: "GitHub y worktrees"
+          sesiones:
+            - {id: A04.1, titulo: "Sincronizar con el remoto y usar worktrees", href: "a-entorno/a04-1-sincronizar.qmd"}
+        - {id: A05, titulo: "Cursor"}
+        - {id: A06, titulo: "SSH y servidores"}
+        - {id: A07, titulo: "Homebrew y uv"}
+    - id: B
+      titulo: "Documentación"
+      resumen: "Quarto, Typst, Mermaid y bibliografía"
+      unidades:
+        - {id: B01, titulo: "Quarto"}
+        - {id: B02, titulo: "Typst"}
+        - {id: B03, titulo: "Mermaid y diagramas"}
+        - {id: B04, titulo: "Bibliografía y citas"}
+        - {id: B05, titulo: "Figuras y composición (SVG, Typst)"}
+    - id: C
+      titulo: "Visualización"
+      resumen: "Observable JS, D3.js y Svelte"
+      unidades:
+        - {id: C01, titulo: "Observable JS"}
+        - {id: C02, titulo: "D3.js"}
+        - {id: C03, titulo: "Svelte"}
+    - id: D
+      titulo: "Publicación"
+      resumen: "Node, Vite, SvelteKit, Pages, Vercel y Supabase"
+      unidades:
+        - {id: D01, titulo: "Node.js, npm y TypeScript básico"}
+        - {id: D02, titulo: "Vite"}
+        - {id: D03, titulo: "SvelteKit"}
+        - {id: D04, titulo: "GitHub Pages"}
+        - {id: D05, titulo: "Vercel", optativa: true}
+        - {id: D06, titulo: "Supabase y SQL", optativa: true}
+    - id: E
+      titulo: "Metodología"
+      resumen: "Privacidad, pruebas, reproducibilidad y rendimiento"
+      unidades:
+        - {id: E01, titulo: "Organización de proyectos"}
+        - {id: E02, titulo: "CSV, JSON, YAML y TOML"}
+        - {id: E03, titulo: "Gestión de datos y privacidad"}
+        - {id: E04, titulo: "Reproducibilidad"}
+        - {id: E05, titulo: "Testing y validación"}
+        - {id: E06, titulo: "GitHub Actions y CI/CD"}
+        - {id: E07, titulo: "Rendimiento: medir antes de optimizar"}
+        - {id: E08, titulo: "Copias de seguridad y recuperación"}
+    - id: L
+      titulo: "Laboratorio"
+      resumen: "Integración de herramientas en casos científicos"
+      unidades:
+        - {id: L01, titulo: "Terminal + Warp + Git"}
+        - {id: L02, titulo: "Quarto + GitHub Pages"}
+        - {id: L03, titulo: "Julia + Typst"}
+        - {id: L04, titulo: "Quarto + OJS + D3.js"}
+        - {id: L05, titulo: "Quarto + Svelte"}
+        - {id: L06, titulo: "SvelteKit + Vercel + Supabase", optativa: true}
+        - {id: L07, titulo: "Warp + SSH + servidores (ejemplo ficticio)"}
+        - {id: L08, titulo: "Git + testing + GitHub Actions"}
+        - {id: L09, titulo: "Quarto + Typst + bibliografía"}
+        - {id: L10, titulo: "Visualización de EEG y actigrafía sintéticos"}

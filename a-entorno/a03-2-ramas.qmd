@@ -1,0 +1,158 @@
+---
+title: "Ramas, fusiones y vuelta atrás"
+subtitle: "A03.2 · Git"
+microsesion:
+  id: A03.2
+  duracion: 30
+  objetivo: "Revisar una rama antes de fusionarla, resolver un conflicto y deshacer cambios sin perder trabajo."
+  requisitos:
+    - "A03.1 · Leer qué ha cambiado: status, diff y commit"
+  evidencia: ejecutado
+  comprobado: "git 2.55.0 (mensajes en español) · zsh 5.9 · 11/12/2026"
+  referencias:
+    - {texto: "Pro Git, cap. 3: Ramificaciones en Git", url: "https://git-scm.com/book/es/v2/Ramificaciones-en-Git-%C2%BFQu%C3%A9-es-una-rama%3F"}
+    - {texto: "git-merge", url: "https://git-scm.com/docs/git-merge"}
+    - {texto: "git-restore", url: "https://git-scm.com/docs/git-restore"}
+    - {texto: "git-revert", url: "https://git-scm.com/docs/git-revert"}
+    - {texto: "git-reflog", url: "https://git-scm.com/docs/git-reflog"}
+---
+
+::: {.paso tipo="comprender"}
+Una **rama** es solo un nombre que apunta a un commit; al hacer commits en ella, el nombre
+avanza. Claude Code suele trabajar en ramas propias (`claude/…`) para no tocar `main`
+hasta que tú lo apruebes.
+
+**Fusionar** (`git merge`) trae a tu rama los commits de otra. Si las dos han cambiado
+**la misma línea**, Git no decide por ti: marca un **conflicto** y espera.
+
+Para deshacer hay tres herramientas, de menos a más drásticas:
+
+| Situación | Orden | ¿Pierde algo? |
+|---|---|---|
+| Descartar cambios **sin commit** de un fichero | `git restore fichero` | Sí, esos cambios |
+| Deshacer un commit **ya compartido** | `git revert <id>` | No: crea un commit que lo invierte |
+| Encontrar un commit «perdido» | `git reflog` | No: es el registro de dónde ha estado `HEAD` |
+:::
+
+::: {.paso tipo="practicar"}
+`eeg-mini` tiene dos ramas «de Claude» preparadas: `claude/limpieza-logs`, que se fusiona
+sin problemas, y `claude/ventana-hann`, que choca con `main` a propósito.
+
+**1. Revisar una rama antes de fusionarla.**
+
+::: {.orden data-titulo="Revisar"}
+```bash
+cd ~/toolsdo-practicas/eeg-mini
+git branch -a
+git log --oneline --graph --all
+git log --oneline main..claude/limpieza-logs
+git diff main...claude/limpieza-logs
+```
+**Qué leer.** `main..rama` lista los commits que la rama tiene y `main` no. `main...rama`
+(tres puntos) enseña lo que la rama ha cambiado desde que se separó de `main`: aquí, cuatro
+líneas nuevas en `README.md`.
+:::
+
+**2. Fusionar sin conflicto.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+git merge --no-edit claude/limpieza-logs
+git log --oneline --graph -6
+```
+:::
+
+**3. Un conflicto.** `main` cambió la ventana a Blackman con solape 0,75; la rama de Claude,
+a Hann con solape 0,5. Misma línea.
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+git diff main...claude/ventana-hann
+git merge claude/ventana-hann
+git status -s
+head -6 src/espectro.jl
+```
+:::
+
+Resultado esperado: `CONFLICTO (contenido): Conflicto de fusión en src/espectro.jl`,
+`UU src/espectro.jl` y, en el fichero:
+
+```{.salida}
+<<<<<<< HEAD
+function psd_welch(x, fs; ventana = :blackman, solape = 0.75, n_segmento = 256)
+=======
+function psd_welch(x, fs; ventana = :hann, solape = 0.5, n_segmento = 256)
+>>>>>>> claude/ventana-hann
+```
+
+Lo de arriba es tu rama (`HEAD`) y lo de abajo, la que llega. Abre `src/espectro.jl` en
+Cursor, deja **una sola línea**, por ejemplo con Hann y solape 0,75, y borra las tres marcas.
+
+::: {.orden data-titulo="Ejecutar · cerrar el conflicto"}
+```bash
+grep -n "<<<<<<<\|>>>>>>>" src/espectro.jl || echo "sin marcas"
+git add src/espectro.jl
+git commit --no-edit
+git log --oneline --graph -4
+```
+**Si prefieres no fusionar:** `git merge --abort` deja todo como antes del merge.
+:::
+
+**4. Deshacer.**
+
+::: {.orden data-titulo="Ejecutar · descartar un cambio sin commit"}
+```bash
+echo "línea de prueba" >> src/filtros.jl
+git status -s
+git restore src/filtros.jl
+git status -s
+```
+:::
+
+::: {.orden data-titulo="Ejecutar · invertir un commit"}
+```bash
+git log --oneline -8
+git revert --no-edit <id del commit «Baja a 0,7 el umbral…»>
+grep -n "umbral =" src/ica.jl
+```
+**Qué observar.** El umbral vuelve a 0.8 y en el historial aparece un commit
+`Revert "Baja a 0,7…"`. No se borra nada: queda constancia de las dos cosas.
+:::
+
+::: {.orden data-titulo="Diagnóstico · recuperar algo que parecía perdido"}
+```bash
+git reset --hard HEAD~1     # SOLO en el proyecto de prácticas: descarta el último commit
+git log --oneline -1
+git reflog -3
+git reset --hard HEAD@{1}   # vuelve a donde estabas
+git log --oneline -1
+```
+**Qué pasa.** `reset --hard` mueve la rama atrás y parece que el commit ha desaparecido, pero
+`git reflog` lo sigue mostrando y `HEAD@{1}` lo recupera. En tus proyectos reales no se usa
+`reset --hard` sin pensarlo dos veces: los cambios sin commit sí se pierden de verdad.
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+Cuando Claude Code termine en una rama `claude/…` de OpenNeuroMIND, la secuencia es la del
+paso 1: `git log main..rama` (qué commits trae) y `git diff main...rama` (qué cambia) antes
+de fusionar. Si la fusión choca, ya sabes leer las marcas y decidir tú la línea final.
+:::
+
+::: {.paso tipo="comprobar"}
+1. ¿Qué diferencia hay entre `git revert` y `git reset --hard` para deshacer un commit?
+2. En un conflicto, ¿qué parte va entre `<<<<<<< HEAD` y `=======`?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. `revert` añade un commit que invierte el cambio y conserva el historial: es seguro aunque
+   el commit ya esté en GitHub. `reset --hard` mueve la rama atrás y descarta lo que no esté
+   en un commit.
+2. La versión de tu rama actual; entre `=======` y `>>>>>>>` va la de la rama que fusionas.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Anota cualquier mensaje de Git que no hayas entendido al resolver el
+conflicto.
+:::

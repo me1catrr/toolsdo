@@ -1,0 +1,26 @@
+# Pruebas en cada push y pull request: lógica de progreso y render completo de la web.
+# No publica nada. La publicación en GitHub Pages se añadirá cuando se autorice.
+name: Pruebas
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lógica de progreso
+        run: node --test pruebas/
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.10.19
+      - name: Render sin avisos de los filtros
+        run: |
+          quarto render 2>&1 | tee render.log
+          ! grep -E "AVISO|WARN|ERROR" render.log

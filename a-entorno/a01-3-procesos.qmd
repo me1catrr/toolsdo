@@ -1,0 +1,132 @@
+---
+title: "Procesos, códigos de salida y errores"
+subtitle: "A01.3 · Terminal"
+microsesion:
+  id: A01.3
+  duracion: 30
+  objetivo: "Saber si una orden ha ido bien, encadenar órdenes según su resultado, parar un proceso y leer un mensaje de error."
+  requisitos:
+    - "A01.2 · Encadenar y filtrar salidas"
+  evidencia: ejecutado
+  comprobado: "zsh 5.9 · bash 3.2.57 · macOS 27.2 · 11/12/2026"
+  referencias:
+    - {texto: "Manual de Zsh: listas de órdenes (&&, ||) y estado de salida", url: "https://zsh.sourceforge.io/Doc/Release/Shell-Grammar.html"}
+    - {texto: "Manual de Zsh: control de trabajos (jobs, fg, bg)", url: "https://zsh.sourceforge.io/Doc/Release/Jobs-_0026-Signals.html"}
+    - {texto: "kill(1), manual de macOS", url: "https://keith.github.io/xcode-man-pages/kill.1.html"}
+---
+
+::: {.paso tipo="comprender"}
+Toda orden termina con un **código de salida**: `0` significa que ha ido bien y cualquier
+otro número, que algo ha fallado. No se ve, pero queda en `$?` hasta la orden siguiente.
+
+Además, cada orden escribe por dos canales: la **salida normal** (*stdout*) y la de
+**errores** (*stderr*). En pantalla se mezclan, pero se pueden separar: `2>/dev/null`
+descarta los errores y `>/dev/null` descarta la salida normal.
+
+Con eso se encadenan órdenes según su resultado: `A && B` ejecuta B solo si A ha ido bien;
+`A || B` ejecuta B solo si A ha fallado. Es lo que ves cuando Claude Code lanza
+`quarto render && git status`: si el render falla, no sigue.
+
+Una orden en marcha es un **proceso**, con su número (PID). `Ctrl-C` lo interrumpe; `&` lo
+lanza en segundo plano; `ps`, `pgrep` y `kill` lo localizan y lo detienen.
+:::
+
+::: {.paso tipo="practicar"}
+El guion `scripts/procesar.sh` simula la cadena de un sujeto y devuelve códigos
+distintos: `0` bien, `1` uso incorrecto, `2` faltan datos y `3` canal sospechoso.
+
+**1. Leer el código de salida.**
+
+::: {.orden data-titulo="Ejecutar · por bloques"}
+```bash
+cd ~/toolsdo-practicas/eeg-mini
+bash scripts/procesar.sh S01; echo "código: $?"
+bash scripts/procesar.sh S99; echo "código: $?"
+bash scripts/procesar.sh S05; echo "código: $?"
+```
+:::
+
+Resultado esperado: `0` con S01; con S99, `ERROR: no existe datos/sintetico/sujeto-S99.csv`
+y `2`; con S05, el procesado completo, un `AVISO` sobre la media de Oz (25,0 µV) y `3`.
+
+**2. Separar salida y errores.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+bash scripts/procesar.sh S05 >/dev/null      # solo se ve el AVISO
+bash scripts/procesar.sh S05 2>/dev/null     # se ve todo menos el AVISO
+```
+:::
+
+**3. Encadenar según el resultado.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+bash scripts/procesar.sh S02 && echo "S02 listo: sigo con el informe"
+bash scripts/procesar.sh S99 2>/dev/null || echo "S99 ha fallado: plan B"
+for s in S01 S02 S03 S04 S05; do
+  bash scripts/procesar.sh $s >/dev/null 2>&1 || echo "$s falló con código $?"
+done
+```
+**Qué hace.** El bucle procesa los cinco sujetos en silencio y solo informa de los que
+fallan: debe decir `S05 falló con código 3`.
+:::
+
+**4. Parar un proceso.** La opción `--lento` hace que el guion tarde unos dos minutos.
+
+::: {.orden data-titulo="Ejecutar · en primer plano"}
+```bash
+bash scripts/procesar.sh S03 --lento
+```
+Espera a ver la primera línea y pulsa `Ctrl-C`: el proceso se interrumpe y vuelve el prompt.
+:::
+
+::: {.orden data-titulo="Ejecutar · en segundo plano"}
+```bash
+bash scripts/procesar.sh S03 --lento > resultados/lento.txt &
+jobs
+pgrep -fl "procesar.sh S03"
+kill %1
+jobs
+```
+**Qué hace.** `&` devuelve el prompt enseguida; `jobs` lista lo que corre desde esta
+terminal; `pgrep -fl` busca el proceso por su orden y muestra su PID; `kill %1` detiene el
+trabajo número 1 (también vale `kill PID`).
+:::
+
+**5. Leer un error.** Tres mensajes que verás a menudo:
+
+::: {.orden data-titulo="Diagnóstico"}
+```bash
+procesa S01                     # zsh: command not found: procesa
+cat datos/nada.csv              # No such file or directory
+./scripts/procesar.sh S01 | tail -1
+```
+**Cómo leerlos.** *command not found*: la orden no existe o está mal escrita. *No such file
+or directory*: la ruta no existe desde donde estás (`pwd`). Si un guion da *permission
+denied*, le falta permiso de ejecución: `bash guion.sh` lo ejecuta igualmente, y `chmod +x`
+se lo da.
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+En la cadena de NeuroMIND o de BRINCADIANO, un bucle con `|| echo` te dice en una línea qué
+sujetos han fallado sin leer cientos de líneas. Y cuando Claude Code deja un `quarto preview`
+o un servidor en segundo plano, `pgrep -fl quarto` te dice si sigue vivo y `kill` lo para.
+:::
+
+::: {.paso tipo="comprobar"}
+1. Tras `bash scripts/procesar.sh S05`, ¿qué imprime `echo $?` y por qué?
+2. ¿Qué hace `quarto render && git status` si el render falla?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. `3`: el guion termina con `exit 3` cuando la media de Oz es anómala.
+2. Nada más: `&&` solo ejecuta `git status` si `quarto render` devuelve 0.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Si algún proceso no se detuvo con `kill`, apúntalo: lo veremos con más
+calma.
+:::

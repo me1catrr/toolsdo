@@ -1,0 +1,134 @@
+---
+title: "Orientarse y buscar en un proyecto"
+subtitle: "A01.1 · Terminal"
+microsesion:
+  id: A01.1
+  duracion: 30
+  objetivo: "Saber dónde estás, qué hay en un proyecto y encontrar en segundos dónde se define una función."
+  requisitos:
+    - "Ninguno. Es la primera sesión."
+  evidencia: ejecutado
+  comprobado: "zsh 5.9 · grep 2.6.0 (BSD, macOS) · macOS 27.2 · 11/12/2026"
+  referencias:
+    - {texto: "Manual de Zsh: órdenes y rutas", url: "https://zsh.sourceforge.io/Doc/Release/"}
+    - {texto: "grep(1), manual de macOS", url: "https://keith.github.io/xcode-man-pages/grep.1.html"}
+    - {texto: "find(1), manual de macOS", url: "https://keith.github.io/xcode-man-pages/find.1.html"}
+---
+
+::: {.paso tipo="comprender"}
+La terminal siempre está **en una carpeta**: el *directorio de trabajo*. Cada orden que
+escribes actúa ahí salvo que le des otra ruta. Por eso, antes de nada, conviene saber
+dónde estás (`pwd`) y qué hay (`ls`).
+
+Una ruta **absoluta** empieza en `/` o en `~` (tu carpeta personal) y vale desde cualquier
+sitio. Una ruta **relativa** se lee desde el directorio de trabajo: `src/ica.jl`, `..` (la
+carpeta de arriba) o `.` (esta misma).
+
+Para buscar **dentro** de los ficheros se usa `grep -rn`: recorre la carpeta entera y
+responde con `ruta:línea:texto`. Para buscar **ficheros por su nombre**, `find`. Claude Code
+explora un repositorio igual, con `rg` (ripgrep), una versión más rápida de `grep` que trae
+incorporada; en tu Mac no está instalada y no hace falta. Si sabes leer esas salidas, sabes
+qué ha mirado Claude.
+:::
+
+::: {.paso tipo="practicar"}
+Primero crea el proyecto de prácticas (solo una vez para toda la semana). Es una cadena EEG
+en miniatura con datos sintéticos y un historial Git preparado.
+
+::: {.orden data-titulo="Ejecutar · una sola vez"}
+```bash
+bash ~/Proyectos/toolsdo/practicas/crear-practica.sh
+cd ~/toolsdo-practicas/eeg-mini
+```
+**Qué hace.** Crea `~/toolsdo-practicas/eeg-mini` y un remoto simulado que hará de GitHub.
+Si ya existe, se detiene sin tocar nada.
+:::
+
+**1. Dónde estoy y qué hay.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+pwd
+ls
+ls -la datos/sintetico
+```
+**Qué hace.** `pwd` imprime la ruta absoluta; `ls` lista; `-l` añade permisos, tamaño y
+fecha, y `-a` muestra también lo oculto (como `.git`).
+:::
+
+**2. Moverse con rutas relativas.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+cd src && ls && cd ..
+cd -          # vuelve a la carpeta anterior
+cd ~/toolsdo-practicas/eeg-mini
+```
+:::
+
+**3. Buscar dentro de los ficheros.** ¿Dónde se define la ICA?
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+grep -rn --exclude-dir=.git "function ica" .
+grep -rn "fastica" src
+grep -rl --exclude-dir=.git "ventana" .
+```
+**Qué hace.** `-r` recorre las subcarpetas; `-n` muestra el número de línea; `-l` solo
+lista los ficheros. El último argumento dice dónde buscar (`.` es «aquí»). `--exclude-dir=.git`
+evita mirar dentro de la carpeta interna de Git.
+:::
+
+**Resultado esperado** del primer `grep`:
+
+```{.salida}
+./src/ica.jl:2:function ica_fastica(X; n_componentes = 4, max_iter = 200, tol = 1e-4)
+```
+
+Se lee así: fichero `./src/ica.jl`, línea 2, y el texto de esa línea.
+
+**4. Buscar ficheros por su nombre y contar.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+find . -name "*.csv" -not -path "./.git/*" | sort
+grep -c "WARN" logs/pipeline-2026-12-04.log
+```
+**Qué hace.** `find` busca nombres que encajan con el patrón; `grep -c` cuenta las líneas
+que coinciden (debe dar `18`).
+:::
+
+::: {.orden data-titulo="Diagnóstico · si algo no aparece"}
+```bash
+pwd                       # ¿estás en eeg-mini?
+grep -rn "function ica" src/ica.jl
+grep -rn "function" src | grep -i ica
+```
+**Qué pasa.** Si `grep` no encuentra algo que debería estar, casi siempre es porque estás en
+otra carpeta (`pwd` lo dice) o porque el patrón no coincide letra a letra (`-i` ignora
+mayúsculas). Ojo con la última orden: también salen funciones sin «ica» en el nombre,
+porque el segundo `grep` mira la línea entera y la ruta `src/ica.jl` ya contiene «ica».
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+En OpenNeuroMIND o en el motor de NeuroMIND, antes de pedir a Claude que cambie una rutina,
+localízala tú: `grep -rn "function .*ica" motor/src` te da las definiciones con «ica» en la
+línea. Y cuando Claude diga «he revisado `filtros.jl`», puedes comprobar en un segundo
+dónde se usa esa función con `grep -rn --exclude-dir=.git "filtro_banda" .`.
+:::
+
+::: {.paso tipo="comprobar"}
+1. Sin moverte de `eeg-mini`, ¿qué orden te dice en qué línea está `potencia_alfa`?
+2. Estás en `eeg-mini/src`. ¿Qué ruta relativa usarías para listar los logs?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. `grep -rn "potencia_alfa" src` → `src/espectro.jl:7:…`.
+2. `ls ../logs`: `..` sube a `eeg-mini` y desde ahí entra en `logs`.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Si `grep` te ha devuelto algo que no esperabas, apúntalo como duda.
+:::

@@ -1,0 +1,84 @@
+---
+pagetitle: "ToolsDo · Learn · Practice · Integrate"
+toc: false
+page-layout: full
+sidebar: false
+---
+
+```{=html}
+<section class="td-heroe">
+  <div>
+    <p class="td-antetitulo">Autoformación · 30 minutos al día</p>
+    <h1 class="td-marca">Tools<span>Do</span></h1>
+    <p class="td-lema"><span>Learn</span><span>Practice</span><span>Integrate</span></p>
+    <p class="td-entradilla">Herramientas digitales para investigar y enseñar, aprendidas con
+      ejemplos de nuestros proyectos. Primera etapa: dominar la terminal, Warp y Git para
+      supervisar con criterio propio lo que hace Claude Code.</p>
+  </div>
+  <div class="td-mock" aria-hidden="true">
+    <div class="td-mock-cab"><i></i><i></i><i></i><em>eeg-mini — zsh</em></div>
+    <div class="td-mock-bloque"><code><b>$</b>git fetch <span class="op">&amp;&amp;</span> git status -sb</code><samp>## main...origin/main <em>[detrás 1]</em></samp></div>
+    <div class="td-mock-bloque"><code><b>$</b>git log --oneline main..origin/main</code><samp>7a7aba7 Añade cómo citar el proyecto</samp></div>
+    <div class="td-mock-bloque td-mock-activo"><code><b>$</b>git pull --ff-only<i class="td-cursor"></i></code><samp><strong>Fast-forward</strong>  README.md | 3 +++</samp></div>
+  </div>
+</section>
+
+<div id="td-continuar" class="td-continuar">
+  <div>
+    <p class="td-rotulo">Continuar aprendiendo</p>
+    <p class="td-continuar-sesion"><code class="td-continuar-id">A01.1</code><span class="td-continuar-tit">Orientarse y buscar en un proyecto</span></p>
+    <p class="td-detalle">Primera sesión de la etapa.</p>
+  </div>
+  <a class="td-continuar-boton" href="a-entorno/a01-1-orientarse.html"><span>Empezar</span><svg class="td-i" aria-hidden="true"><use href="#i-flecha"></use></svg></a>
+</div>
+
+<div class="td-etapa-cab">
+  <h2>Etapa 1 · Terminal, Warp y Git</h2>
+  <span id="td-etapa-cifra" class="td-etapa-cifra"></span>
+</div>
+<div id="td-etapa-progreso" class="td-progreso"><span class="td-progreso-tocado"></span><span class="td-progreso-hecho"></span></div>
+```
+
+::: {#etapa}
+:::
+
+```{=html}
+<div class="td-caminos">
+  <section class="td-camino">
+    <div class="td-camino-cab"><svg class="td-i" aria-hidden="true"><use href="#i-bloques"></use></svg><h2>Elegir una herramienta</h2></div>
+```
+
+::: {#bloques}
+:::
+
+```{=html}
+    <a class="td-mas" href="mapa.html">Ver el mapa completo <svg class="td-i" aria-hidden="true"><use href="#i-flecha"></use></svg></a>
+  </section>
+  <section class="td-camino">
+    <div class="td-camino-cab"><svg class="td-i" aria-hidden="true"><use href="#i-idea"></use></svg><h2>Resolver una necesidad</h2></div>
+    <form id="td-necesidad-form" action="catalogo.html" role="search">
+      <label class="visually-hidden" for="td-necesidad">¿Qué necesitas hacer?</label>
+      <div class="td-fila">
+        <div class="td-buscador"><svg class="td-i" aria-hidden="true"><use href="#i-buscar"></use></svg>
+          <input id="td-necesidad" type="search" autocomplete="off" placeholder="¿Qué necesitas hacer?"></div>
+        <button type="submit" class="td-boton">Buscar</button>
+      </div>
+    </form>
+    <p class="td-sugerencias">Por ejemplo:
+      <a href="catalogo.html?necesidad=log">resumir un log</a>
+      <a href="catalogo.html?necesidad=deshacer">deshacer una rama</a>
+      <a href="catalogo.html?necesidad=proceso">parar un proceso</a>
+      <a href="catalogo.html?necesidad=Claude">supervisar a Claude Code</a>
+    </p>
+    <a class="td-mas" href="catalogo.html">Abrir el catálogo de herramientas <svg class="td-i" aria-hidden="true"><use href="#i-flecha"></use></svg></a>
+  </section>
+</div>
+```
+
+::: {.td-pie-portada}
+[Mi aprendizaje](aprendizaje.qmd) · [Actualidad](actualidad/index.qmd) · Sin calendario fijo:
+puedes seguir con la misma herramienta los días que quieras.
+:::
+
+::: {#datos-toolsdo}
+:::

@@ -1,0 +1,148 @@
+---
+title: "Trabajar por bloques en Warp"
+subtitle: "A02.1 · Warp"
+microsesion:
+  id: A02.1
+  duracion: 30
+  objetivo: "Ejecutar una rutina por bloques, moverse entre ellos, filtrar y copiar su salida y guardar la rutina como workflow."
+  requisitos:
+    - "A01.2 · Encadenar y filtrar salidas"
+    - "A01.3 · Procesos, códigos de salida y errores"
+  evidencia: documentado
+  comprobado: "Warp 0.2026.12.02 instalado · atajos según la documentación oficial consultada el 11/12/2026 · órdenes ejecutadas con zsh 5.9"
+  referencias:
+    - {texto: "Warp: conceptos básicos de los bloques", url: "https://docs.warp.dev/terminal/blocks/block-basics/"}
+    - {texto: "Warp: filtrar un bloque", url: "https://docs.warp.dev/terminal/blocks/block-filtering/"}
+    - {texto: "Warp: buscar en los bloques", url: "https://docs.warp.dev/terminal/blocks/find/"}
+    - {texto: "Warp: workflows en YAML", url: "https://docs.warp.dev/terminal/entry/yaml-workflows/"}
+    - {texto: "Warp: búsqueda de órdenes (Ctrl-R)", url: "https://docs.warp.dev/terminal/entry/command-search/"}
+    - {texto: "Warp: atajos de teclado", url: "https://docs.warp.dev/getting-started/keyboard-shortcuts/"}
+---
+
+::: {.paso tipo="comprender"}
+En una terminal clásica, la pantalla es un único chorro de texto. Warp agrupa cada orden y
+su salida en un **bloque**: se puede seleccionar, copiar, filtrar o compartir por separado.
+Eso cambia la forma de trabajar: en vez de lanzar una rutina larga de golpe, la ejecutas
+**por bloques**, una orden cada vez, compruebas la salida de cada una y solo entonces
+sigues. Si algo falla, el bloque que falla queda aislado y marcado.
+
+Los atajos que usarás hoy (macOS, según la documentación de Warp):
+
+| Acción | Atajo |
+|---|---|
+| Seleccionar el último bloque | `⌘↑`, y luego `↑` / `↓` para moverse |
+| Copiar la orden del bloque | `⇧⌘C` |
+| Copiar la salida del bloque | `⌥⇧⌘C` |
+| Filtrar la salida del bloque | `⌥⇧F` |
+| Buscar en todos los bloques | `⌘F` |
+| Buscar en el historial de órdenes | `Ctrl-R` |
+| Abrir los workflows | `Ctrl-⇧R` |
+| Salto de línea sin ejecutar | `Ctrl-J` |
+| Menú del bloque | clic derecho o `Ctrl-M` |
+
+Los atajos son de la documentación oficial; si alguno no responde en tu versión, el menú del
+bloque (clic derecho) tiene las mismas acciones.
+:::
+
+::: {.paso tipo="practicar"}
+Abre Warp en el proyecto de prácticas. Partir la ventana en dos con `⌘D` te deja el
+proyecto a un lado y esta página al otro.
+
+**1. Una rutina por bloques.** Ejecuta las órdenes **una a una**, mirando cada bloque antes
+de pasar al siguiente.
+
+::: {.orden data-titulo="Ejecutar · bloque a bloque"}
+```bash
+cd ~/toolsdo-practicas/eeg-mini
+git status -sb
+bash scripts/procesar.sh S03
+bash scripts/procesar.sh S05
+cat logs/pipeline-2026-12-04.log
+```
+**Qué observar.** Cada orden queda en su bloque. El de S05 termina con código 3 y Warp lo
+marca como fallido; el del log es largo, y es el que vas a filtrar.
+:::
+
+**2. Moverse, filtrar y copiar.**
+
+1. Pulsa `⌘↑` para seleccionar el último bloque (el del log).
+2. Pulsa `⌥⇧F` y escribe `S05` en el filtro: solo quedan las líneas de ese sujeto. La salida
+   no se borra; al quitar el filtro vuelve entera.
+3. Cambia el filtro a `ERROR`. Copia la salida filtrada con `⌥⇧⌘C` y pégala en tus notas.
+4. Con `↑` sube al bloque de S05 y copia solo la orden con `⇧⌘C`.
+5. `⌘F` y busca `FastICA`: Warp resalta las coincidencias en todos los bloques.
+
+**3. Recuperar una orden.** Pulsa `Ctrl-R`, escribe `procesar` y elige
+`bash scripts/procesar.sh S05`. Warp la deja en la línea de entrada sin ejecutarla: cambia
+`S05` por `S04` y pulsa Intro.
+
+**4. Varias órdenes en una entrada.** Escribe la primera línea, pulsa `Ctrl-J` (salto de
+línea sin ejecutar) y escribe la segunda. Al pulsar Intro se ejecutan juntas en un solo
+bloque.
+
+::: {.orden data-titulo="Ejecutar · dos líneas, un bloque"}
+```bash
+bash scripts/procesar.sh S01 >/dev/null && echo "S01 bien"
+bash scripts/procesar.sh S05 >/dev/null 2>&1 || echo "S05 con avisos"
+```
+:::
+
+**5. Guardar la rutina como workflow.** Un workflow es una orden con nombre y parámetros que
+se busca con `Ctrl-⇧R`. Créalo dentro del proyecto, en `.warp/workflows/`:
+
+::: {.orden data-titulo="Ejecutar · crear el workflow"}
+```bash
+mkdir -p .warp/workflows
+cat > .warp/workflows/resumen-log.yaml <<'EOF'
+name: Resumen de un log de procesado
+command: grep -E "WARN|ERROR" {{log}} | awk '{print $4}' | sort | uniq -c | sort -rn
+description: Cuenta avisos y errores por sujeto (sesión A01.2 de ToolsDo)
+tags: ["toolsdo", "logs"]
+arguments:
+  - name: log
+    description: Fichero de log que se resume
+    default_value: logs/pipeline-2026-12-04.log
+EOF
+cat .warp/workflows/resumen-log.yaml
+```
+:::
+
+Pulsa `Ctrl-⇧R`, escribe `resumen` y elige el workflow: Warp rellena la orden con el log por
+defecto. `⇧Tab` salta entre parámetros. Al ejecutarlo debe salir S03 con 13 y S05 con 7.
+
+::: {.orden data-titulo="Diagnóstico · si el workflow no aparece"}
+```bash
+pwd                               # ¿estás dentro de eeg-mini?
+ls .warp/workflows/
+```
+**Qué revisar.** Los workflows de repositorio solo aparecen si la sesión está dentro de ese
+repositorio. La extensión debe ser `.yaml` o `.yml`. La documentación de Warp recomienda
+hoy los workflows de Warp Drive para lo nuevo, pero los de YAML siguen funcionando y tienen
+una ventaja: van con el repo y se versionan con Git.
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+En OpenNeuroMIND, una rutina de comprobación (render, pruebas, estado de Git) se ejecuta
+mejor por bloques: si las pruebas fallan, el bloque rojo te dice exactamente dónde parar.
+Y el workflow de resumen de logs sirve tal cual para cualquier cadena de NeuroMIND o
+BRINCADIANO que escriba líneas con fecha, hora, nivel y sujeto.
+:::
+
+::: {.paso tipo="comprobar"}
+1. ¿Qué diferencia hay entre filtrar un bloque (`⌥⇧F`) y encadenar un `grep` a la orden?
+2. ¿Por qué conviene ejecutar una rutina nueva bloque a bloque en lugar de en una sola línea con `&&`?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. El filtro solo cambia lo que ves: la salida completa sigue en el bloque y vuelve al
+   quitarlo. Con `grep`, lo que no coincide no se guarda en ningún sitio.
+2. Porque ves la salida de cada paso antes del siguiente y, si uno falla, sabes cuál fue y
+   qué ha dejado hecho. `&&` es útil cuando la rutina ya está probada.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido. Anota los atajos que no hayan funcionado en tu versión de Warp: así se
+corrige la sesión con tu experiencia real.
+:::

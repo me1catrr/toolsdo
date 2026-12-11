@@ -1,0 +1,18 @@
+# --- Quarto: salidas generadas ---
+/.quarto/
+/_site/
+**/*.quarto_ipynb
+
+# --- Satélite en iCloud (enlace a iCloud Drive/Claude/ToolsDo/CONTINUIDAD.md) ---
+/_continuidad.md
+
+# --- Progreso personal exportado: va a iCloud, nunca al repo ---
+toolsdo-progreso-*.json
+
+# --- Node (solo pruebas locales) ---
+node_modules/
+
+# --- Sistema y Claude Code ---
+.DS_Store
+.claude/settings.local.json
+.claude/launch.json

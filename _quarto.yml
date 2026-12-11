@@ -1,0 +1,88 @@
+project:
+  type: website
+  # README, CLAUDE.md y LICENSE* no son páginas; _continuidad.md (prefijo _) tampoco.
+  render:
+    - "*.qmd"
+    - "**/*.qmd"
+
+# _temario.yml: mapa de conocimientos (fuente única de unidades y sesiones).
+# _catalogo.yml: necesidad → herramienta. Los dos llegan a cada página como metadatos.
+metadata-files:
+  - _temario.yml
+  - _catalogo.yml
+
+lang: es
+
+# mapa.lua dibuja el mapa, el catálogo y el itinerario, y entrega los datos al JavaScript;
+# microsesion.lua da forma a las microsesiones (cinco pasos y registro);
+# orden.lua da forma a las cajas de terminal y a las salidas esperadas;
+# incrustar.lua mete en línea los iconos y el JavaScript (progreso e interfaz).
+filters:
+  - scripts/mapa.lua
+  - scripts/microsesion.lua
+  - scripts/orden.lua
+  - scripts/incrustar.lua
+
+website:
+  title: "ToolsDo"
+  description: "Learn · Practice · Integrate. Autoformación diaria en herramientas digitales para la investigación y la docencia."
+  site-url: https://me1catrr.github.io/toolsdo/
+  page-navigation: true
+  favicon: recursos/logo.svg
+  navbar:
+    logo: recursos/logo.svg
+    logo-alt: "ToolsDo"
+    pinned: true
+    left:
+      - text: "Mapa"
+        href: mapa.qmd
+      - text: "Catálogo"
+        href: catalogo.qmd
+      - text: "Mi aprendizaje"
+        href: aprendizaje.qmd
+      - text: "Actualidad"
+        href: actualidad/index.qmd
+  sidebar:
+    - title: "ToolsDo"
+      style: docked
+      collapse-level: 1
+      contents:
+        - text: "Inicio"
+          href: index.qmd
+        - text: "Mapa de conocimientos"
+          href: mapa.qmd
+        - text: "Catálogo de herramientas"
+          href: catalogo.qmd
+        - section: "Etapa 1 · Terminal, Git y Warp"
+          contents:
+            - a-entorno/a01-1-orientarse.qmd
+            - a-entorno/a01-2-filtrar.qmd
+            - a-entorno/a01-3-procesos.qmd
+            - a-entorno/a02-1-bloques.qmd
+            - a-entorno/a03-1-cambios.qmd
+            - a-entorno/a03-2-ramas.qmd
+            - a-entorno/a04-1-sincronizar.qmd
+        - text: "Plantilla de microsesión"
+          href: plantilla/microsesion.qmd
+        - text: "Mi aprendizaje"
+          href: aprendizaje.qmd
+        - text: "Actualidad"
+          href: actualidad/index.qmd
+  page-footer:
+    left: "ToolsDo · Learn · Practice · Integrate"
+    right: "Código MIT · Contenido CC BY-SA 4.0"
+
+format:
+  html:
+    theme:
+      light: [cosmo, marca.scss]
+      dark: [darkly, marca-oscuro.scss]
+    css: styles.css
+    toc: true
+    code-copy: true
+    # Corrige el enlace activo de la barra superior (Quarto marca siempre el primero).
+    include-after-body: recursos/js/navbar-activo.html
+
+# Sin motor de cómputo: los bloques ```bash son texto y nunca se ejecutan al renderizar.
+execute:
+  enabled: false

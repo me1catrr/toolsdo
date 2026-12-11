@@ -1,0 +1,13 @@
+---
+title: "Catálogo de herramientas"
+toc: false
+---
+
+Qué herramienta usar según lo que necesitas, cuándo conviene otra y en qué unidad se
+aprende. El catálogo crece con cada sesión nueva; su fuente es `_catalogo.yml`.
+
+::: {#catalogo .td-catalogo-cab}
+:::
+
+::: {#datos-toolsdo}
+:::

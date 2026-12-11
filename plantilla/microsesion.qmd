@@ -1,0 +1,71 @@
+---
+title: "Plantilla de microsesión"
+toc: false
+subtitle: "Título breve de la sesión"
+microsesion:
+  id: P00.1
+  duracion: 30
+  objetivo: "Una sola competencia concreta, con su aplicación práctica, en 30 minutos."
+  requisitos:
+    - "Las sesiones o unidades que conviene haber hecho antes"
+  evidencia: documentado
+  comprobado: "Herramienta y versión con que se ejecutó · DD/MM/AAAA"
+  referencias:
+    - {texto: "Documentación oficial de la herramienta", url: "https://quarto.org/docs/guide/"}
+---
+
+Esta página es el molde de todas las microsesiones. Solo se ven cinco pasos; los metadatos
+(identificador, requisitos, versión comprobada, estado de evidencia y referencias) se
+escriben en la cabecera y aparecen plegados en la «Ficha técnica» del final.
+
+::: {.paso tipo="comprender"}
+El concepto esencial en pocas frases y, si ayuda, una figura. Nada enciclopédico: lo justo
+para entender la práctica.
+
+::: {.callout-note collapse="true"}
+## Para saber más
+Explicaciones complementarias, plegadas para no alargar la sesión.
+:::
+:::
+
+::: {.paso tipo="practicar"}
+Un ejemplo que se ejecuta a mano, paso a paso, con datos sintéticos o públicos. Las órdenes
+van en cajas Warp y nunca se ejecutan al generar la web.
+
+::: {.orden data-titulo="Ejecutar · en Warp"}
+```bash
+grep -rn "function ica" ~/toolsdo-practicas/eeg-mini/src
+```
+**Qué hace.** Busca en el proyecto de prácticas dónde se define la función `ica`.
+:::
+
+Cada caja lleva una de las tres modalidades de OpenNeuroMIND, según la primera palabra de
+`data-titulo`: **Ejecutar** (órdenes que cambian algo), **Revisar** (solo miran) y
+**Diagnóstico** (qué hacer cuando algo falla). Lo que sigue a «·» es el subtítulo.
+
+**Resultado esperado.** Qué debe aparecer en pantalla si todo ha ido bien, en un bloque
+`{.salida}`:
+
+```{.salida}
+./src/ica.jl:2:function ica_fastica(X; n_componentes = 4, max_iter = 200, tol = 1e-4)
+```
+:::
+
+::: {.paso tipo="aplicar"}
+Cómo se usa esto en un proyecto real: NeuroMIND, BRINCADIANO, OpenNeuroMIND, FIM,
+Resonancia o LeanLab. Una tarea concreta que podrías hacer mañana.
+:::
+
+::: {.paso tipo="comprobar"}
+Una o dos preguntas de autoevaluación y el modo de verificar que la práctica salió bien.
+
+::: {.callout-tip collapse="true"}
+## Solución
+La respuesta, plegada.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo que has conseguido y apunta las dudas. Se guarda en este navegador; expórtalo desde
+[Mi aprendizaje](../aprendizaje.qmd).
+:::

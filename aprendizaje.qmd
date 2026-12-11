@@ -1,0 +1,49 @@
+---
+title: "Mi aprendizaje"
+toc: false
+---
+
+```{=html}
+<div id="td-aprendizaje">
+  <div class="td-panel">
+    <div class="td-anillo-caja">
+      <div id="td-anillo" class="td-anillo" role="img" aria-label="Progreso de la etapa">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="td-anillo-fondo" cx="60" cy="60" r="50" pathLength="100"/><circle class="td-anillo-valor" cx="60" cy="60" r="50" pathLength="100"/></svg>
+        <div class="td-anillo-centro"><strong id="td-anillo-cifra">0/0</strong><span>Etapa 1</span></div>
+      </div>
+      <p class="td-anillo-pie">sesiones comprendidas y verificadas</p>
+    </div>
+    <div class="td-cifras">
+      <div class="td-cifra"><svg class="td-i" aria-hidden="true"><use href="#i-racha"></use></svg><div><strong id="td-racha">0</strong><span>días seguidos</span></div></div>
+      <div class="td-cifra"><svg class="td-i" aria-hidden="true"><use href="#i-reloj"></use></svg><div><strong id="td-semana">0</strong><span>sesiones en 7 días</span></div></div>
+      <div class="td-cifra"><svg class="td-i" aria-hidden="true"><use href="#i-libro"></use></svg><div><strong id="td-estudiadas">0</strong><span>estudiadas</span></div></div>
+      <div class="td-cifra"><svg class="td-i" aria-hidden="true"><use href="#i-comprobar"></use></svg><div><strong id="td-verificadas">0</strong><span>verificadas</span></div></div>
+    </div>
+  </div>
+
+  <h2>Actividad de las cuatro últimas semanas</h2>
+  <div id="td-actividad" class="td-actividad" aria-label="Días con registros en las últimas cuatro semanas"></div>
+  <div class="td-actividad-pie"><span>Hace cuatro semanas</span><span>Hoy</span></div>
+
+  <h2>Sesiones registradas</h2>
+  <ul id="td-lista" class="td-lista"></ul>
+
+  <h2>Llevarlo a otro ordenador</h2>
+  <p>Tu progreso se guarda solo en este navegador. Para continuar en otro Mac, exporta el
+    JSON a <code>iCloud Drive › Claude › ToolsDo › progreso</code> e impórtalo allí: la
+    importación une los dos progresos y no borra nada. Exporta al menos una vez por semana,
+    porque Safari puede borrar los datos de una web que no visitas en siete días.</p>
+  <div class="td-acciones">
+    <button type="button" id="td-exportar" class="td-boton"><svg class="td-i" aria-hidden="true"><use href="#i-descargar"></use></svg>Exportar progreso</button>
+    <label class="td-boton-sec"><svg class="td-i" aria-hidden="true"><use href="#i-subir"></use></svg>Importar progreso <input type="file" id="td-importar" accept="application/json,.json"></label>
+  </div>
+  <p id="td-aviso" aria-live="polite"></p>
+
+  <h2>Unidades que ya domino <span class="td-tenue">(<span id="td-dominadas">0</span>)</span></h2>
+  <p>Las unidades marcadas no se te propondrán en «Continuar aprendiendo».</p>
+  <div id="td-dominio" class="td-dominio"></div>
+</div>
+```
+
+::: {#datos-toolsdo}
+:::

@@ -1,0 +1,127 @@
+---
+title: "Encadenar y filtrar salidas"
+subtitle: "A01.2 · Terminal"
+microsesion:
+  id: A01.2
+  duracion: 30
+  objetivo: "Convertir un log largo en un resumen de pocas líneas encadenando órdenes con tuberías."
+  requisitos:
+    - "A01.1 · Orientarse y buscar en un proyecto"
+  evidencia: ejecutado
+  comprobado: "zsh 5.9 · grep 2.6.0 y awk 20200816 (macOS) · 11/12/2026"
+  referencias:
+    - {texto: "Manual de Zsh: redirección", url: "https://zsh.sourceforge.io/Doc/Release/Redirection.html"}
+    - {texto: "grep(1), manual de macOS", url: "https://keith.github.io/xcode-man-pages/grep.1.html"}
+    - {texto: "The AWK Programming Language (sitio de los autores)", url: "https://awk.dev/"}
+---
+
+::: {.paso tipo="comprender"}
+Casi todas las órdenes leen texto y escriben texto. La **tubería** `|` conecta la salida de
+una con la entrada de la siguiente, así que se pueden encadenar piezas pequeñas:
+
+| Pieza | Qué hace |
+|---|---|
+| `grep -E "A\|B"` | deja pasar solo las líneas que contienen A o B |
+| `awk '{print $3}'` | se queda con la tercera columna (separada por espacios) |
+| `sort` | ordena |
+| `uniq -c` | cuenta líneas iguales seguidas (por eso va detrás de `sort`) |
+| `sort -rn` | ordena por número, de mayor a menor |
+| `head -5` / `tail -5` | las 5 primeras o las 5 últimas |
+| `wc -l` | cuenta líneas |
+
+Y la **redirección** decide adónde va la salida: `>` la guarda en un fichero (lo
+reemplaza), `>>` la añade al final y `2>` desvía los mensajes de error.
+:::
+
+::: {.paso tipo="practicar"}
+Trabajas sobre `logs/pipeline-2026-12-04.log`: 120 líneas, una por canal y sujeto.
+
+::: {.orden data-titulo="Ejecutar · mirar antes de filtrar"}
+```bash
+cd ~/toolsdo-practicas/eeg-mini
+head -5 logs/pipeline-2026-12-04.log
+wc -l logs/pipeline-2026-12-04.log
+```
+**Qué hace.** Siempre conviene ver unas líneas y el tamaño antes de construir el filtro.
+:::
+
+**1. Cuántas líneas hay de cada nivel.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+awk '{print $3}' logs/pipeline-2026-12-04.log | sort | uniq -c
+```
+:::
+
+Resultado esperado:
+
+```{.salida}
+   6 ERROR
+  96 INFO
+  18 WARN
+```
+
+**2. Qué sujetos concentran los problemas.** Construye la cadena paso a paso: ejecuta la
+primera pieza, mira la salida, añade la siguiente.
+
+::: {.orden data-titulo="Ejecutar · por bloques"}
+```bash
+grep -E "WARN|ERROR" logs/pipeline-2026-12-04.log | head -3
+grep -E "WARN|ERROR" logs/pipeline-2026-12-04.log | awk '{print $4}' | sort | uniq -c | sort -rn
+```
+:::
+
+Debe salir S03 con 13 avisos y S05 con 7: los dos sujetos con problemas de verdad.
+
+**3. Qué problemas son.**
+
+::: {.orden data-titulo="Ejecutar"}
+```bash
+grep -E "WARN|ERROR" logs/pipeline-2026-12-04.log \
+  | awk '{$1=$2=$3=""; print}' | sort | uniq -c | sort -rn > resultados/problemas.txt
+cat resultados/problemas.txt
+```
+**Qué hace.** `awk` vacía fecha, hora y nivel y deja el resto; el resultado va a un fichero
+con `>`. La barra `\` al final de línea solo parte una orden larga en dos.
+:::
+
+::: {.orden data-titulo="Diagnóstico · por qué no usar cut aquí"}
+```bash
+grep "WARN" logs/pipeline-2026-12-04.log | head -2 | cut -d' ' -f4
+```
+**Qué pasa.** Sale una línea vacía. El nivel `WARN` va seguido de **dos** espacios (para
+alinear con `ERROR`) y `cut` cuenta cada espacio como separador. `awk` agrupa los
+espacios seguidos; por eso es más seguro para columnas de texto.
+:::
+
+::: {.orden data-titulo="Revisar"}
+```bash
+ls -l resultados/
+wc -l resultados/problemas.txt
+```
+:::
+:::
+
+::: {.paso tipo="aplicar"}
+Con BRINCADIANO o con la cadena de NeuroMIND, la misma receta resume cualquier log: qué
+sujetos fallan, qué aviso se repite más, cuántas veces no converge la ICA. Y cuando Claude
+Code te enseñe una salida de cien líneas, puedes pedirle (o hacer tú) exactamente este
+resumen en lugar de leerla entera.
+:::
+
+::: {.paso tipo="comprobar"}
+1. ¿Por qué `uniq -c` necesita un `sort` delante?
+2. ¿Qué diferencia hay entre `> resumen.txt` y `>> resumen.txt` si el fichero ya existe?
+
+::: {.callout-tip collapse="true"}
+## Solución
+1. `uniq` solo junta líneas iguales **seguidas**; sin ordenar, el mismo sujeto aparecería
+   en varios grupos.
+2. `>` lo reemplaza entero; `>>` añade al final y conserva lo que había.
+:::
+:::
+
+::: {.paso tipo="registrar"}
+Marca lo conseguido y apunta qué cadena te gustaría tener a mano: puede convertirse en un
+workflow de Warp en la sesión A02.1.
+:::

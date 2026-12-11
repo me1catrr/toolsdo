@@ -1,0 +1,36 @@
+/*-- scss:defaults --*/
+// ToolsDo · tema claro (variables de Bootstrap/Quarto). Los componentes están en styles.css.
+//
+// Verde petróleo #0e5a61 (contraste 7,9:1 sobre blanco), en la familia de ClaudeDo
+// (violeta #5b34a8) y JuliaDo (verde #166136). Tipografía del sistema (SF Pro en el Mac):
+// sin fuentes externas, sin peticiones a terceros y con la mejor nitidez en Safari.
+$web-font-path: false;
+$font-family-sans-serif: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+$line-height-base: 1.65;
+$headings-font-weight: 680;
+$headings-line-height: 1.25;
+
+$primary: #0e5a61;
+$body-bg: #ffffff;
+$body-color: #1d2b2f;
+$headings-color: #10262b;
+$link-color: #0e6a70;
+$border-color: #dfe8e9;
+$border-radius: .5rem;
+
+$code-color: #0b4a50;
+$code-bg: #eef5f5;
+$code-block-bg: #f6f9f9;
+
+$navbar-bg: #ffffff;
+$navbar-fg: #4a5c60;
+$navbar-hl: #0e5a61;
+$sidebar-fg: #4a5c60;
+$sidebar-hl: #0e5a61;
+$footer-bg: #ffffff;
+$footer-fg: #6b7c80;
+
+$callout-color-note: #2c6fb0;
+$callout-color-tip: #0e5a61;
+$callout-color-warning: #b26b00;

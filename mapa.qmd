@@ -1,0 +1,21 @@
+---
+title: "Mapa de conocimientos"
+toc: false
+---
+
+Un mapa orientativo de lo que se puede aprender en ToolsDo, no un programa que haya que
+completar. Una unidad se desarrolla cuando la necesitas; las optativas aparecen atenuadas.
+Marca en [Mi aprendizaje](aprendizaje.qmd) las que ya dominas para que no se te propongan.
+
+**Primera etapa: terminal, Git y Warp** (A01–A04), con siete sesiones desarrolladas. Quarto,
+Typst, OJS, D3, Svelte y el resto se abrirán después, a medida que los necesites.
+
+```{=html}
+<div class="td-leyenda" aria-hidden="true">
+  <span class="td-chip">pendiente</span><span class="td-chip" data-nivel="1">estudiada</span>
+  <span class="td-chip" data-nivel="2">practicada</span><span class="td-chip" data-nivel="3">verificada</span>
+</div>
+```
+
+::: {#mapa}
+:::

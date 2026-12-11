@@ -1,0 +1,25 @@
+# Catálogo de herramientas: qué usar según la necesidad.
+# necesidad, herramienta, alternativa (cuándo conviene otra), unidades (ids de _temario.yml)
+catalogo:
+  - {necesidad: "Libro científico interactivo", herramienta: "Quarto", alternativa: "Si solo necesitas un PDF: Typst", unidades: "B01"}
+  - {necesidad: "Informe científico en PDF", herramienta: "Typst", alternativa: "Si la revista exige su plantilla: LaTeX (ya dominado)", unidades: "B02"}
+  - {necesidad: "Gráfico reactivo dentro de Quarto", herramienta: "Observable JS (con Observable Plot)", alternativa: "Si Plot no llega: D3.js", unidades: "C01"}
+  - {necesidad: "Visualización personalizada", herramienta: "D3.js", alternativa: "Si es un gráfico estándar: OJS y Plot", unidades: "C02"}
+  - {necesidad: "Figura vectorial precisa", herramienta: "SVG", alternativa: "Figura de varios paneles: Typst o SVG compuesto", unidades: "B05"}
+  - {necesidad: "Componente interactivo reutilizable", herramienta: "Svelte", alternativa: "Si vive en una sola página: OJS", unidades: "C03"}
+  - {necesidad: "Aplicación web completa", herramienta: "SvelteKit", alternativa: "Si es contenido estático: Quarto", unidades: "D03"}
+  - {necesidad: "Diagrama de un proceso", herramienta: "Mermaid", alternativa: "Figura de publicación: SVG", unidades: "B03"}
+  - {necesidad: "Bibliografía y citas", herramienta: "BibTeX + CSL en Quarto o Typst", alternativa: "", unidades: "B04"}
+  - {necesidad: "Publicación estática", herramienta: "GitHub Pages", alternativa: "Si hace falta servidor o vistas previas: Vercel", unidades: "D04"}
+  - {necesidad: "Aplicación privada con datos", herramienta: "Vercel + Supabase", alternativa: "Sin usuarios ni datos: GitHub Pages", unidades: "D05, D06"}
+  - {necesidad: "Computación remota", herramienta: "SSH + infraestructura UCO", alternativa: "Si cabe en tu Mac: local", unidades: "A06, L07"}
+  - {necesidad: "Buscar en un proyecto", herramienta: "grep -rn y find", alternativa: "Proyectos muy grandes: ripgrep (rg), si lo instalas", unidades: "A01.1"}
+  - {necesidad: "Resumir un log o una salida larga", herramienta: "Tuberías: grep, awk, sort, uniq", alternativa: "Mirar sin modificar: filtro de bloque de Warp", unidades: "A01.2, A02.1"}
+  - {necesidad: "Saber si una orden ha ido bien", herramienta: "Código de salida ($?), && y ||", alternativa: "", unidades: "A01.3"}
+  - {necesidad: "Parar un proceso colgado o lento", herramienta: "Ctrl-C, jobs, ps, pgrep y kill", alternativa: "", unidades: "A01.3"}
+  - {necesidad: "Repetir una rutina de varias órdenes", herramienta: "Workflow de Warp", alternativa: "Guion .sh si es larga o va en el repo", unidades: "A02.1"}
+  - {necesidad: "Supervisar lo que ha cambiado Claude Code", herramienta: "git status, diff y log", alternativa: "Revisión aislada: worktree", unidades: "A03.1, A04.1"}
+  - {necesidad: "Integrar o deshacer una rama", herramienta: "git merge, revert y reflog", alternativa: "", unidades: "A03.2"}
+  - {necesidad: "Revisar los cambios de una rutina", herramienta: "Git (diff, log, blame)", alternativa: "Comprobación aislada: worktree", unidades: "A03.1, A04.1"}
+  - {necesidad: "Comprobar un resultado automáticamente", herramienta: "Pruebas automáticas (node:test, @test de Julia) + GitHub Actions", alternativa: "", unidades: "E05, E06"}
+  - {necesidad: "Copia verificable de un proyecto", herramienta: "git bundle + SHA-256", alternativa: "", unidades: "E08"}
